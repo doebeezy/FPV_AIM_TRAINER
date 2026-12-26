@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinch grip trainer</title>
-<meta name="claude:search" content="A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float and freestyle stick shapes. Has good and sloppy examples, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Bold yellow page with black gimbals. Also: stick trainer, gimbal practice game.">
+<meta name="claude:search" content="A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float and nine freestyle tricks. Says what to fix after each round. Has good and sloppy examples, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Bold yellow page with black gimbals. Also: stick trainer, gimbal practice game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#17150f,#f4efe0);--soft:light-dark(#f3f0e6,#28251d);--dim:light-dark(#5d584a,#b8b09a);--line:light-dark(#d9d3c0,#474231);--yel:light-dark(#f7c600,#e3b500);--on:#17150f;--red:light-dark(#c22a12,#ff7a5e);--case:#1f1c16}
@@ -37,7 +37,7 @@ nav a[aria-current]{box-shadow:inset 0 -4px var(--on)}
 .top{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:end;margin-bottom:10px}
 .top h2{margin-right:auto}
 #live{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-#cue{margin:0 0 10px;min-height:1.55em;max-width:none}
+#cue{margin:0 0 10px;min-height:3.1em;max-width:none}#cue.fix{font-weight:700}#today{margin-left:auto}
 .stage{position:relative}
 canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 #over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#1f1c16ee;color:#fff;border-radius:14px;padding:10px;pointer-events:none}
@@ -52,8 +52,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #17150f}
 .sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #17150f}
 .sl input:disabled{opacity:.4;cursor:default}
-@media(max-width:560px){#reachw>div{flex-wrap:wrap}#reach{order:-1;flex-basis:100%}}
-.pick{max-width:min(100%,20em);text-overflow:ellipsis}#rw{display:flex;gap:8px;align-items:center;font-weight:600}option{color:#17150f;background:#fff}
+@media(max-width:560px){#reachw>div{flex-wrap:wrap}#reach{order:-1;flex-basis:100%}#reachw button{flex:1 1 40%;padding-inline:6px}}
+.pick,#trick{max-width:min(100%,20em);text-overflow:ellipsis}#rw{display:flex;gap:8px;align-items:center;font-weight:600}option{color:#17150f;background:#fff}
 #list{display:grid;gap:6px}
 #list button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 8px;padding:7px 12px;border-color:#17150f55}
 #list button[aria-pressed=true]{background:var(--on);color:#fff;border-color:var(--on)}
@@ -83,7 +83,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
           <button id="pause" hidden>Pause</button>
           <button id="skip" hidden>Skip rest</button>
           <button id="stop" hidden>Stop</button>
+          <label id="tw">Trick <select id="trick"></select></label>
+          <label id="bw"><input type="checkbox" id="both">Keep both sticks live</label>
           <label id="blw"><input type="checkbox" id="blind">No-look</label>
+          <span id="today"></span>
         </div>
         <div id="radio"><span id="rtxt"></span><label id="rw">Radio <select id="pick1" class="pick"></select></label><button id="setup">Set up sticks</button><button data-flip="Throttle" id="ft" hidden>Flip throttle</button></div>
       </div>
@@ -125,7 +128,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
           <li>Thumb pad flat on top of the stick. Index pad on the front face, just below the top edge.</li>
           <li>Stick forward: the thumb pushes and the index stays in touch. Stick back: the index pulls and the thumb stays in touch. Side to side: both move as one piece.</li>
           <li>Never let either pad lift off. If the thumb skates, press no harder; wipe the stick end or fit a grippier one.</li>
-          <li>Press down only enough that nothing slips. Pushing the stick into the gimbal adds drag and shake.</li>
+          <li>Press as lightly as still gives you control. You will grip harder on tight drills, and that is normal. Let go completely between rounds.</li>
           <li>Rest the middle, ring and little fingers and the heel of the hand on the radio, so the big muscles stop shaking the small ones.</li>
           <li>Hang the radio on a neck strap or rest it on your lap, so your hands steer and don't carry.</li>
         </ul>
@@ -137,6 +140,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 
 <section id="plan" hidden>
   <style>
+  .pre{display:flex;flex-wrap:wrap;gap:10px 30px;align-items:center;justify-content:space-between;background:var(--soft);padding:16px;margin:20px -16px 0}.pre p{margin:.3em 0}
   .wk{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 30px;padding:22px 0;border-top:3px solid var(--ink)}
   .wk[data-on]{background:var(--yel);color:var(--on);padding-inline:16px;margin-inline:-16px;border-color:var(--on)}
   .seq{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
@@ -148,8 +152,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
   <div class="band">
     <h2>Four weeks, five short sessions a week</h2>
     <p id="ptxt"></p>
+    <div class="pre"><div><h3>Before you fly: 3-minute warm-up</h3><p>Four easy rounds, both sticks, no levels at stake. If your fingers are cold, warm them first.</p></div><button data-warm>Start warm-up</button></div>
     <div id="weeks" style="margin-top:22px"></div>
-    <p>Planned sessions open with the same three cold tests every time. Do them before any warm-up: what is still there the next day is what you learned, and a good score at the end of a session is not.</p>
+    <p>Planned sessions open with the same three cold tests every time. The live score and the dots ahead are hidden. Do them before any warm-up: what is still there the next day is what you learned, and a good score at the end of a session is not.</p>
     <p>After a session, fly the matching move in a simulator or on one pack. These drills train the sticks; the last step to real flying has to happen in the air.</p>
   </div>
 </section>
@@ -192,7 +197,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 <section id="science" hidden>
   <style>
   .st{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.8fr);gap:8px 30px;padding:20px 0;border-top:2px solid var(--line)}
-  .st p{margin:0}.st h3{margin-bottom:6px}
+  .gr{font-size:28px;margin:34px 0 14px}.st p{margin:0}.st h3{margin-bottom:6px}
   .st small{font-size:14px;color:var(--dim);display:block}
   @media(max-width:760px){.st{grid-template-columns:minmax(0,1fr)}}
   </style>
@@ -231,7 +236,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved state ---------- */
 const KEY='pinch-trainer-1';
-let S={reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
+let S={both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let doc=null,saveT,where='in this browser only';
 function save(){S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
@@ -259,73 +264,113 @@ const spd=()=>cur?.check?1:clamp(S.speed,50,200)/100;
 
 /* ---------- drills ---------- */
 const HOV=-.3;
-const SHAPES=[ // [seconds, throttle, yaw, pitch, roll]
- ['Axis roll','Pop the throttle, roll, cut while inverted, catch.',[[0,HOV,0,0,0],[.5,.1,0,0,0],[.95,-.6,0,0,.8],[1.7,-.6,0,0,.8],[2.1,-.05,0,0,0],[2.9,HOV,0,0,0]]],
- ['Coordinated turn','Bank with roll, carry it with yaw and a little back pitch, bank out.',[[0,HOV,0,.1,0],[.6,-.15,.3,.05,.45],[1.1,-.05,.45,-.25,0],[2.3,-.05,.45,-.25,0],[2.8,-.2,.1,0,-.45],[3.4,HOV,0,.1,0]]],
- ['Power loop','Full climb, pull back, ease off over the top, catch the exit.',[[0,HOV,0,0,0],[.5,.7,0,0,0],[.95,.7,0,-.6,0],[1.6,-.5,0,-.7,0],[2.3,-.7,0,-.6,0],[2.8,.2,0,-.2,0],[3.4,HOV,0,0,0]]],
- ['Split-S','Half roll with throttle low, then pull through.',[[0,HOV,0,0,0],[.4,-.5,0,0,.8],[.85,-.7,0,0,.8],[1.2,-.7,0,-.5,0],[2,-.4,0,-.6,0],[2.5,.3,0,0,0],[3.2,HOV,0,0,0]]],
- ['Yaw spin 180','Pop, spin with yaw alone, catch it flying the other way.',[[0,HOV,0,0,0],[.5,.2,0,0,0],[.85,-.4,.9,0,0],[1.35,-.4,.9,0,0],[1.7,.1,0,.4,0],[2.5,HOV,0,0,0]]]];
+/* Order of moves: written pilot tutorials (fpvware, Rotor Riot). Timing and amounts: fitted in a simple point-mass
+   model of a 5-inch quad (8:1 thrust to weight, 800 deg/s rates). Approximations, not recordings of real flights. */
+const SHAPES=[ // name, how, [seconds, throttle, yaw, pitch, roll]..., 1 = has a left and a right version, lowest level in the mix
+ ['Axis roll','Small pop, then roll. Throttle stays low until roll is back at centre.',[[0,HOV,0,0,0],[.15,.05,0,0,0],[.35,.05,0,0,0],[.45,-.7,0,0,1],[.85,-.7,0,0,1],[.95,-.1,0,0,0],[1.15,-.1,0,0,0],[1.4,HOV,0,0,0]],1,1],
+ ['Coordinated turn','Yaw starts with the roll. Keep a touch of roll in while you hold it.',[[0,HOV,0,0,0],[.15,HOV,.1,0,.45],[.3,-.2,.2,-.15,.45],[.45,-.2,.2,-.15,.1],[1.8,-.2,.2,-.15,.1],[1.95,-.2,.1,0,-.45],[2.1,HOV,0,0,-.45],[2.25,HOV,0,0,0]],1,1],
+ ['Power loop','One unbroken pull. Ease throttle over the top, feed it in before level.',[[0,-.25,0,0,0],[.2,.35,0,-.6,0],[.4,.35,0,-.6,0],[.7,-.5,0,-.6,0],[1.2,-.5,0,-.6,0],[1.65,0,0,-.6,0],[2,0,0,0,0],[2.35,-.25,0,0,0]],0,1],
+ ['Split-S','Throttle down first. Half roll flows straight into the pull.',[[0,HOV,0,0,0],[.15,-.5,0,0,0],[.25,-.5,0,0,.9],[.5,-.5,0,0,.9],[.6,-.5,0,-.55,0],[.7,-.5,0,-.55,0],[1.25,.3,0,-.55,0],[1.4,.3,0,0,0],[1.7,HOV,0,0,0]],1,1],
+ ['Yaw spin 180','Throttle near hover. Let go of yaw early, then push forward to catch.',[[0,HOV,0,0,0],[.15,-.2,0,0,0],[.3,HOV,0,0,0],[.4,HOV,.8,0,0],[.85,HOV,.8,0,0],[.95,HOV,0,0,0],[1.1,HOV,0,.25,0],[1.35,HOV,0,.25,0],[1.5,HOV,0,0,0],[1.8,HOV,0,0,0]],1,1],
+ ['Orbit','Lean in, then hold small yaw and small roll the same way. Both hands stay near centre.',[[0,HOV,0,0,0],[.2,HOV,0,.3,-.15],[.4,-.25,.25,.3,-.15],[.6,-.25,.25,.05,.15],[3.2,-.25,.25,.05,.15],[3.4,HOV,0,0,0]],1,1],
+ ['Inverted yaw spin','Big pop, half roll, full yaw, half roll, catch. Throttle stays pinned low in the middle.',[[0,HOV,0,0,0],[.15,.3,0,0,0],[.4,.3,0,0,0],[.5,-.9,0,0,1],[.65,-.9,0,0,1],[.75,-.9,0,0,0],[.85,-.9,1,0,0],[1.35,-.9,1,0,0],[1.45,-.9,0,0,0],[1.55,-.9,0,0,1],[1.75,-.9,0,0,1],[1.85,.1,0,0,0],[2.15,.1,0,0,0],[2.4,HOV,0,0,0]],1,4],
+ ["Rubik's cube",'Half front flip, full roll, half front flip, all on one pop.',[[0,HOV,0,0,0],[.15,.45,0,0,0],[.3,.45,0,0,0],[.4,-1,0,1,0],[.65,-1,0,1,0],[.75,-1,0,0,0],[.85,-1,0,0,1],[1.25,-1,0,0,1],[1.35,-1,0,0,0],[1.45,-1,0,1,0],[1.55,-1,0,1,0],[1.65,.1,0,0,0],[1.95,.1,0,0,0],[2.2,HOV,0,0,0]],1,4],
+ ['Matty flip','Pop over, throttle off, push forward and keep it in. Power on once past upside down.',[[0,HOV,0,0,0],[.15,.35,0,0,0],[.3,.35,0,0,0],[.4,-.5,0,0,0],[.7,-.5,0,.65,0],[1.15,-.5,0,.65,0],[1.4,.3,0,.65,0],[1.8,.3,0,.65,0],[1.95,.3,0,0,0],[2.3,HOV,0,0,0]],0,7]];
 const ease=u=>u*u*(3-2*u);
 const inside=(g,s)=>{const x=s[g.s+'x'],y=s[g.s+'y'];if(g.ax){const a=g.ax==='x'?x-g.x:y-g.y,c=g.ax==='x'?y:x;return Math.abs(a)<g.r&&Math.abs(c)<g.c}return hyp(x-g.x,y-g.y)<g.r};
 const gap=(g,s)=>hyp(s[g.s+'x']-g.x,s[g.s+'y']-g.y);
 
+/* ---------- what went wrong: plain measurements from stick position ---------- */
+const FS=60,med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+// a = [[seconds, v1, v2...]...] on uneven frames -> even 60 Hz grid
+function even(a){const n=Math.floor((a[a.length-1][0]-a[0][0])*FS),o=[];let j=0;for(let i=0;i<=n;i++){const q=a[0][0]+i/FS;while(j<a.length-2&&a[j+1][0]<q)j++;const A=a[j],B=a[Math.min(j+1,a.length-1)],w=clamp((q-A[0])/Math.max(1e-6,B[0]-A[0]),0,1);o.push(A.slice(1).map((v,c)=>lerp(v,B[c+1],w)))}return o}
+// ring-following split into lag (ms), path size (1 = right size) and what is left over (% of full stick)
+function track(list){const R=list.filter(a=>a&&a.length>90).map(even);if(!R.length)return null;
+  const err=k=>{let e=0,n=0;for(const o of R)for(let i=Math.max(0,-k);i<o.length&&i+k<o.length;i++){e+=(o[i+k][2]-o[i][0])**2+(o[i+k][3]-o[i][1])**2;n++}return n?e/n:1e9};
+  let k=0,be=1e9;for(let i=-20;i<=30;i++){const e=err(i);if(e<be){be=e;k=i}}
+  let cv=0,vr=0,n=0;const C=[];for(const o of R){const p=[];for(let i=Math.max(0,-k);i<o.length&&i+k<o.length;i++)p.push([o[i][0],o[i][1],o[i+k][2],o[i+k][3]]);const m=[0,1,2,3].map(c=>p.reduce((a,q)=>a+q[c],0)/p.length);for(const q of p){const d=q.map((v,c)=>v-m[c]);C.push(d);cv+=d[0]*d[2]+d[1]*d[3];vr+=d[0]**2+d[1]**2;n++}}
+  const gain=vr?cv/vr:0,left=Math.sqrt(C.reduce((a,d)=>a+(d[2]-gain*d[0])**2+(d[3]-gain*d[1])**2,0)/n)*100;return{lag:Math.round(k/FS*100)*10,gain,left}}
+const trackNote=q=>q?`, timing ${q.lag>0?q.lag+' ms late':q.lag<0?-q.lag+' ms early':'spot on'}, path size ${Math.round(q.gain*100)}%`:'';
+const trackTip=(q,who='You')=>!q?'':q.gain<.35?'The ring got away. Lower the speed or bring the rings closer until you can stay with it.':q.lag>110?`${who} ran ${(q.lag/1000).toFixed(2)} seconds behind. Look at the dots ahead and start each change sooner.`:q.lag<-90?`${who} ran ahead of the ring. Let it lead and match its pace.`:q.gain<.88?`The path was ${Math.round(100-q.gain*100)}% too small. Push all the way out to the ring.`:q.gain>1.12?`The path was ${Math.round(q.gain*100-100)}% too big. Ease off before the edge.`:q.left<2.5?'Clean round: on time, right size, steady. Raise the speed next.':`Timing and size were good. What is left is ${q.left.toFixed(0)}% unsteadiness: lighten the thumb.`;
+// fast shake: SD in the 6-12 Hz band, one signal
+function shake(v){const n=v.length,m=(n-1)/2,av=v.reduce((a,x)=>a+x,0)/n;let sxy=0,sxx=0;v.forEach((x,i)=>{sxy+=(i-m)*(x-av);sxx+=(i-m)**2});const b=sxy/sxx,w=v.map((x,i)=>(x-av-b*(i-m))*(.5-.5*Math.cos(TAU*i/(n-1)))*1.633);let p=0;for(let k=Math.ceil(6*n/FS);k<=12*n/FS;k++){let c=0,d=0;for(let i=0;i<n;i++){c+=w[i]*Math.cos(TAU*k*i/n);d+=w[i]*Math.sin(TAU*k*i/n)}p+=2*(c*c+d*d)/(n*n)}return Math.sqrt(p)}
+// jerkiness of one move = -SPARC (spectral arc length, Balasubramanian 2015): 10 Hz low-pass, 5% thresholds
+function jerkiness(path){if(path.length<12)return null;const K=Math.tan(Math.PI*10/FS),q=1/(1+Math.SQRT2*K+K*K),b=K*K*q,a1=2*(K*K-1)*q,a2=(1-Math.SQRT2*K+K*K)*q;
+  const lp=v=>{let x1=v[0],x2=v[0],y1=v[0],y2=v[0];return v.map(x=>{const y=b*(x+2*x1+x2)-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y})},zp=v=>lp(lp(v).reverse()).reverse();
+  const e=even(path),x=zp(e.map(p=>p[0])),y=zp(e.map(p=>p[1]));let v=x.slice(1).map((z,i)=>hyp(z-x[i],y[i+1]-y[i])*FS);const mx=Math.max(...v),i0=v.findIndex(z=>z>.05*mx);let i1=v.length-1;while(i1>i0&&v[i1]<=.05*mx)i1--;v=v.slice(i0,i1+1);if(v.length<15)return null;
+  const N=1024,top=Math.floor(10*N/FS),A=[];for(let k=0;k<=top;k++){let c=0,d=0;v.forEach((z,i)=>{c+=z*Math.cos(TAU*k*i/N);d+=z*Math.sin(TAU*k*i/N)});A.push(hyp(c,d))}const z0=Math.max(...A);let last=0;A.forEach((z,k)=>{if(z/z0>=.05)last=k});if(!last)return null;let L=0;for(let k=1;k<=last;k++)L+=hyp(1/last,(A[k]-A[k-1])/z0);return L}
+
 const D={
 hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then make the dot look painted on.',
- good:'The dot reaches the ring once, stops, and stays. Your grip goes softer after it lands.',slip:'Pressing the thumb down harder to stop the shake. That adds shake.',fly:'Long proximity lines and slow cinematic passes.',ref:'steady',
+ good:'The dot reaches the ring once, stops, and stays. Your grip goes softer after it lands.',slip:'Chasing every tiny shake with a new correction. Let the small ones go.',fly:'Long proximity lines and slow cinematic passes.',ref:'steady',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.17,.05,u),sp=[];for(let i=0;i<12;i++){const a=r()*TAU,d=.75+.25*r();sp.push([Math.cos(a)*d,Math.sin(a)*d])}
-  const b={};return{at:t=>{const i=Math.floor(t/5)%12;return{tg:[{s:i%2?'r':'l',x:sp[i][0]*A(),y:sp[i][1]*A(),r:rad}],on:t%5>1.3}},rec(o,s,t){if(!o.on)return;const k=Math.floor(t/5),g=o.tg[0];(b[k]??=[]).push([s[g.s+'x'],s[g.s+'y']])},
+  const b={};return{at:t=>{const i=Math.floor(t/5)%12;return{tg:[{s:i%2?'r':'l',x:sp[i][0]*A(),y:sp[i][1]*A(),r:rad}],on:t%5>1.3}},rec(o,s,t){if(!o.on)return;const k=Math.floor(t/5),g=o.tg[0];(b[k]??=[]).push([s[g.s+'x'],s[g.s+'y'],t0(),g.x,g.y])},
+  parts(){const v=Object.values(b).filter(q=>q.length>60);let off=0,dr=0,sh=0;for(const q of v){const e=even(q.map(p=>[p[2],p[0]-p[3],p[1]-p[4]])),n=e.length;for(const c of[0,1]){const w=e.map(p=>p[c]);const m=w.reduce((a,x)=>a+x,0)/n;off+=m*m;const h=15,sm=w.slice(h,n-h).map((_,i)=>w.slice(i,i+2*h+1).reduce((a,x)=>a+x,0)/(2*h+1)-m);dr+=sm.reduce((a,x)=>a+x*x,0)/Math.max(1,sm.length);sh+=shake(w)**2}}const k=v.length||1;return{off:Math.sqrt(off/k)*100,dr:Math.sqrt(dr/k)*100,sh:Math.sqrt(sh/k)*100}},
   val(){const v=Object.values(b).filter(q=>q.length>20).map(q=>{const mx=q.reduce((a,p)=>a+p[0],0)/q.length,my=q.reduce((a,p)=>a+p[1],0)/q.length;return Math.sqrt(q.reduce((a,p)=>a+(p[0]-mx)**2+(p[1]-my)**2,0)/q.length)});return v.length?v.reduce((a,x)=>a+x,0)/v.length*100:0},
-  note(){return`Wobble: ${this.val().toFixed(1)}% of full stick`}}}},
+  note(){const q=this.q=this.parts();return`Off centre ${q.off.toFixed(1)}%, slow drift ${q.dr.toFixed(1)}%, fast shake ${q.sh.toFixed(2)}%`},
+  tip(){const q=this.q;const usual=Math.max(S.tr,.15);return S.tr&&q.sh>usual*1.4?`Your fast shake is ${q.sh>usual*2?'more than double':Math.round(q.sh/usual*100-100)+'% above'} your usual. Shake your hands out or take a break.`:q.off<1.5&&q.dr<1.5?'Very steady. Now do the same with a lighter thumb.':q.off>q.dr?`You parked ${q.off.toFixed(0)}% off centre. Move to the middle of the ring first, then hold.`:'The stick crept while you held it. Check the gap around the dot once a second.'}}}},
 hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Jump to the new ring and stop dead inside it.',
  good:'One fast move, then a clean stop. No circling the ring.',slip:'Overshooting and bouncing back. Slow the last third of the move.',fly:'Snapping into a gap and levelling out at once.',ref:'speed',
- mk(L,r,A){const u=(L-1)/9,rad=lerp(.18,.07,u),lim=lerp(2.6,1.15,u);let n=0,g,age=0,dw=0,hit=0,tot=0,bits=0,mt=0;
-  const nx=s=>{const sd=Math.floor(n/5)%2?'r':'l';let x,y,d=0;for(let i=0;i<30&&d<.7;i++){const h=r()*TAU,m=.65+.35*r();x=Math.cos(h)*m;y=Math.sin(h)*m;d=g&&g.s===sd?hyp(x-g.u,y-g.w):hyp(x,y)}g={s:sd,u:x,w:y,x:x*A(),y:y*A(),r:rad};age=dw=0;n++;g.d=s?gap(g,s):d};
-  return{step(dt,t,s){if(!g)nx(s);g.x=g.u*A();g.y=g.w*A();age+=dt;const i=inside(g,s);dw=i?dw+dt:0;if(dw>.25){hit++;tot++;bits+=Math.log2(g.d/(2*rad)+1);mt+=age-.25;nx(s)}else if(age>lim/spd()){tot++;mt+=age;nx(s)}return{tg:[g],ok:inside(g,s),on:true}},
-  score:()=>tot?hit/tot*100:0,note:()=>`${hit} of ${tot} rings caught, ${(mt?bits/mt:0).toFixed(1)} bits per second`}}},
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.18,.07,u),lim=lerp(2.6,1.15,u);let n=0,g,age=0,dw=0,hit=0,tot=0,bits=0,mt=0,path=[],over=0;const jk=[],B={l:[0,0],r:[0,0]};
+  const caught=()=>{const a=path[0],dx=g.x-a[1],dy=g.y-a[2],d=hyp(dx,dy)||1;if(path.some(p=>((p[1]-a[1])*dx+(p[2]-a[2])*dy)/d>d+rad))over++;const j=jerkiness(path);if(j)jk.push(j)};
+  const nx=s=>{const sd=Math.floor(n/5)%2?'r':'l';let x,y,d=0;for(let i=0;i<30&&d<.7;i++){const h=r()*TAU,m=.65+.35*r();x=Math.cos(h)*m;y=Math.sin(h)*m;d=g&&g.s===sd?hyp(x-g.u,y-g.w):hyp(x,y)}g={s:sd,u:x,w:y,x:x*A(),y:y*A(),r:rad};age=dw=0;path=[];n++;g.d=s?gap(g,s):d};
+  return{step(dt,t,s){if(!g)nx(s);g.x=g.u*A();g.y=g.w*A();age+=dt;path.push([age,s[g.s+'x'],s[g.s+'y']]);const i=inside(g,s);dw=i?dw+dt:0;if(dw>.25){const q=Math.log2(g.d/(2*rad)+1);hit++;tot++;bits+=q;mt+=age-.25;B[g.s][0]+=q;B[g.s][1]+=age-.25;caught();nx(s)}else if(age>lim/spd()){tot++;mt+=age;B[g.s][1]+=age;nx(s)}return{tg:[g],ok:inside(g,s),on:true}},
+  score:()=>tot?hit/tot*100:0,note:()=>`${hit} of ${tot} rings caught, ${(mt?bits/mt:0).toFixed(1)} bits per second${jk.length>=10?`, jerkiness ${med(jk).toFixed(1)} (lower is smoother)`:''}`,
+  tip(){const v=h=>B[h][1]?B[h][0]/B[h][1]:0,l=v('l'),q=v('r'),w=l<q?'left':'right';return hit<tot*.35?'Most rings timed out. Leave as soon as the ring appears, or lower the speed.':over>hit*.3?`You flew past ${over} of ${hit} rings. Go fast, then brake for the last third.`:Math.min(l,q)<Math.max(l,q)*.8?`Your ${w} stick is slower (${Math.min(l,q).toFixed(1)} against ${Math.max(l,q).toFixed(1)} bits per second). Watch that one next round.`:tot-hit>2?`${tot-hit} rings timed out. Move the moment the ring appears.`:'Clean stops on both sticks. Try 10% more speed.'}}}},
 trace:{n:'Slow trace',a:'Follow a moving ring',cue:'Look at the small dots ahead, not at your own stick.',
  good:'The dot glides round at one speed and never has to catch up.',slip:'Moving in little jerks. Slow down inside your fingers, not on the ring.',fly:'Orbits, and smooth long turns.',ref:'speed',
- mk(L,r,A){const u=(L-1)/9,rad=lerp(.22,.1,u),per=lerp(8,3.2,u),k=shuf([0,1,2],r);let e=0,c=0;
-  return{at(t){const j=Math.floor(t/7.5),s=j%2?'l':'r',w=TAU*(t%7.5)/per,q=k[j%3],a=A(),x=q===2?Math.sin(w)*a:Math.cos(w)*a*(q?-1:1),y=q===2?Math.sin(2*w)*a*.7:Math.sin(w)*a;return{tg:[{s,x,y,r:rad}],on:t%7.5>1}},
-  rec(o,s){if(o.on){e+=gap(o.tg[0],s);c++}},note:()=>`Average gap: ${(c?e/c*100:0).toFixed(0)}% of full stick`}}},
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.22,.1,u),per=lerp(8,3.2,u),k=cur?.check?shuf([0,1,2],r):[3,...shuf([0,1,2],r)];let e=0,c=0;
+  return{at(t){const j=Math.floor(t/7.5),s=j%2?'l':'r',w=TAU*(t%7.5)/per,q=k[j%k.length],a=A();if(q===3){const f=a/1.55;return{tg:[{s,x:f*(Math.sin(w)+.55*Math.sin(2.3*w+1)),y:f*(Math.cos(.8*w+.4)+.55*Math.sin(1.9*w)),r:rad}],on:t%7.5>1,seg:j}}const x=q===2?Math.sin(w)*a:Math.cos(w)*a*(q?-1:1),y=q===2?Math.sin(2*w)*a*.7:Math.sin(w)*a;return{tg:[{s,x,y,r:rad}],on:t%7.5>1,seg:j}},follow:1,
+  rec(o,s){if(o.on){e+=gap(o.tg[0],s);c++}},note(){this.q=track(Object.values(segs));return`Average gap ${(c?e/c*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}},
 clean:{n:'Clean axis',a:'Move one axis, keep the other at zero',cue:'Slide along the lane without touching its walls.',
  good:'A straight line. The thumb pushes forward, the index pulls back, and both pads stay on.',slip:'Yaw creeping in when you punch the throttle. Push the thumb straight ahead, not in an arc.',fly:'Rolls that stay on axis, punch-outs that keep their heading.',ref:'speed',
- mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),c=lerp(.16,.045,u),per=lerp(6,2.6,u),o=shuf(['lx','ly','rx','ry'],r);let e=0,n=0;
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),c=lerp(.16,.045,u),per=lerp(6,2.6,u),o=shuf(['lx','ly','rx','ry'],r),E={};let e=0,n=0;
   return{at(t){const j=Math.floor(t/7.5),k=o[j%4],v=Math.sin(TAU*(t%7.5)/per)*A();return{tg:[{s:k[0],x:k[1]==='x'?v:0,y:k[1]==='y'?v:0,ax:k[1],r:rad,c}],on:t%7.5>1.2,label:M()[k]+' only'}},
-  rec(q,s){if(q.on){const g=q.tg[0];e+=Math.abs(s[g.s+(g.ax==='x'?'y':'x')]);n++}},note:()=>`Bleed into the other axis: ${(n?e/n*100:0).toFixed(1)}%`}}},
+  rec(q,s){if(q.on){const g=q.tg[0];const v=Math.abs(s[g.s+(g.ax==='x'?'y':'x')]),z=E[g.s+g.ax]??=[0,0];e+=v;n++;z[0]+=v;z[1]++}},note:()=>`Leak into the other axis: ${(n?e/n*100:0).toFixed(1)}% on average`,
+  tip(){const w=Object.entries(E).map(([k,q])=>[k,q[0]/q[1]*100]).sort((a,b)=>b[1]-a[1])[0];if(!w)return'';const[k,v]=w,into=M()[k[0]+(k[1]==='x'?'y':'x')].toLowerCase(),nm=M()[k].toLowerCase();return v<2.5?'Very little leak on any axis. Raise the speed.':`Worst leak: ${nm} moves spill ${v.toFixed(0)}% into ${into}. ${k[1]==='y'?'Push the thumb and pull the index in one straight line.':'Slide thumb and index sideways as one piece.'}`}}}},
 split:{n:'Split hands',a:'Two hands, two different jobs',cue:'Two rings, one gaze. Look between the sticks.',
  good:'Each hand keeps its own path, and neither one speeds up to match the other.',slip:'Both hands drifting into the same shape. Drop to one hand for a few seconds, then add the other.',fly:'Throttle control during any trick.',ref:'two',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.3,.15,u),per=lerp(7,3.8,u),f=r()<.5,q=L<4?1:L<7?1.5:4/3;let a=0,b=0,n=0;
   return{at(t){const w=TAU*t/per,ln=(h,v)=>h?[Math.sin(v)*A(),0]:[0,Math.sin(v)*A()],ci=(v,d)=>[Math.cos(v)*A()*.85*d,Math.sin(v)*A()*.85];
-   const p=L<4?ln(f,w):L<7?ln(f,w):ci(w,f?1:-1),z=L<4?ln(!f,w):L<7?ln(!f,w*q):ln(f,w*q);return{tg:[{s:'l',x:p[0],y:p[1],r:rad},{s:'r',x:z[0],y:z[1],r:rad}],on:t>1.5}},
-  rec(o,s){if(o.on){n++;a+=inside(o.tg[0],s);b+=inside(o.tg[1],s)}},note:()=>`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`}}},
+   const p=L<4?ln(f,w):L<7?ln(f,w):ci(w,f?1:-1),z=L<4?ln(!f,w):L<7?ln(!f,w*q):ln(f,w*q);return{tg:[{s:'l',x:p[0],y:p[1],r:rad},{s:'r',x:z[0],y:z[1],r:rad}],on:t>1.5}},follow:1,
+  rec(o,s){if(o.on){n++;a+=inside(o.tg[0],s);b+=inside(o.tg[1],s)}},note:()=>`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`,
+  tip(){const d=(a-b)/Math.max(1,n);if(Math.abs(d)<.08)return trackTip(track(Object.values(segs)));const h=d>0?'r':'l',w=h==='r'?'right':'left';return trackTip(track([segs[h+'0']]),`Your ${w} hand`).replace(/^(Timing|The path|Clean)/,`On your ${w} hand: $1`)}}}},
 float:{n:'Throttle float',a:'Keep the quad inside the height band',cue:'Tiny throttle bumps. Correct the speed before the height.',
  good:'Small early nudges, back to hover before the quad arrives.',slip:'Waiting until it leaves the band, then sawing up and down.',fly:'Low hovers, gaps, and catching the bottom of a dive.',ref:'steady',
- mk(L,r,A){const u=(L-1)/9,h=lerp(.14,.055,u),gu=lerp(0,.09,u),tg=[.5];for(let i=0;i<8;i++){let v;do v=.18+r()*.64;while(Math.abs(v-tg[i])<.2);tg.push(v)}let y=.5,v=0,run=0,best=0;
+ mk(L,r,A){const u=(L-1)/9,h=lerp(.14,.055,u),gu=lerp(0,.09,u),tg=[r()<.5?.3:.7];for(let i=0;i<8;i++){let v;do v=.15+r()*.7;while(Math.abs(v-tg[i])<.2||Math.abs(v-.5)<h+.03);tg.push(v)} // never level with the start height, so plain hovering earns nothing
+  let y=.5,v=0,run=0,best=0,hi=0,lo=0,al=0;
   return{step(dt,t,s){const T=(s[axOf('Throttle')]+1)/2,hv=.35+gu*Math.sin(t*1.7)*Math.sin(t*.6+1);v+=((T-hv)*1.6-v*1.2)*dt;y+=v*dt;if(y<0||y>1){y=clamp(y,0,1);v=0}
-   const c=tg[Math.floor(t/5)%9],ok=Math.abs(y-c)<h,on=t%5>1.6;run=ok?run+dt:0;best=Math.max(best,run);return{tg:[],ok,on,alt:{y,c,h,v,hv}}},note:()=>`Longest float: ${best.toFixed(1)} s`}}},
+   const c=tg[Math.floor(t/5)%9],ok=Math.abs(y-c)<h,on=t%5>1.6;run=ok?run+dt:0;best=Math.max(best,run);if(on){al+=dt;if(!ok)y>c?hi+=dt:lo+=dt}return{tg:[],ok,on,alt:{y,c,h,v,hv}}},note:()=>`Longest float ${best.toFixed(1)} s, too high ${al?Math.round(hi/al*100):0}% of the time, too low ${al?Math.round(lo/al*100):0}%`,
+  tip:()=>hi+lo>al*.85?'You rarely reached the band. Add or cut throttle until you are moving towards it, then ease back to hover.':hi+lo<al*.15?'Nicely held. Raise the speed so the band jumps more often.':hi>lo*1.4?'You ran high. Take throttle off sooner, while it is still climbing.':lo>hi*1.4?'You ran low. Add throttle sooner, while it is still sinking.':'You swung both ways. Make smaller bumps and wait for each one to work.'}}},
 shape:{n:'Freestyle shapes',a:'Copy the stick path of a trick',cue:'Ride the rings through the whole move.',
- good:'Throttle and rotation overlap, so one starts before the other ends.',slip:'Doing the trick as separate steps, with a dead stop between sticks.',fly:'Simplified paths of real tricks. Your own rates will change the timing.',ref:'pilots',
- mk(L,r,A){const u=(L-1)/9,rad=lerp(.34,.18,u),tm=lerp(1.6,.85,u),seq=[];let t0=1;while(t0<70){for(const i of shuf([0,1,2,3,4],r)){const f=SHAPES[i][2],m=r()<.5?-1:1;seq.push({i,m,t0,f});t0+=f[f.length-1][0]*tm+.9}}let e=0,n=0;
-  const nm=q=>SHAPES[q.i][0]+(q.i===2?'':q.m>0?' right':' left');
-  return{at(t){let k=seq.findIndex((q,i)=>t<(seq[i+1]?.t0??1e9));const q=seq[k],z=clamp((t-q.t0)/tm,0,q.f[q.f.length-1][0]);let j=0;while(j<q.f.length-2&&z>q.f[j+1][0])j++;const K=q.f[j],B=q.f[j+1],w=ease(clamp((z-K[0])/(B[0]-K[0]),0,1)),c=i=>lerp(K[i],B[i],w),G=A()/.72,F=v=>clamp(v*G,-.95,.95),V={Throttle:F((c(1)-HOV))+HOV,Yaw:F(c(2)*q.m),Pitch:F(c(3)),Roll:F(c(4)*q.m)},mm=M();
-   return{tg:[{s:'l',x:V[mm.lx],y:V[mm.ly],r:rad},{s:'r',x:V[mm.rx],y:V[mm.ry],r:rad}],on:t>1,label:nm(q),sub:SHAPES[q.i][1]}},
-  rec(o,s){if(o.on){e+=(gap(o.tg[0],s)+gap(o.tg[1],s))/2;n++}},note:()=>`Average gap: ${(n?e/n*100:0).toFixed(0)}% of full stick`}}}
+ good:'Throttle and rotation overlap, so one starts before the other ends.',slip:'Doing the trick as separate steps, with a dead stop between sticks.',fly:'Order from pilot tutorials, timing from a simple flight model at 800 degrees a second. Learn the order here, then the feel in a simulator.',ref:'pilots',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.34,.18,u),tm=lerp(2.6,1,u),slack=lerp(.22,.1,u),seq=[],one=cur&&cur.trick===0?-1:SHAPES.findIndex(q=>q[0]===S.trick),pool=one>=0?[one]:SHAPES.map((q,i)=>i).filter(i=>L>=SHAPES[i][4]);
+  let t0=1;while(t0<80)for(const i of shuf(pool,r)){const f=SHAPES[i][2],m=SHAPES[i][3]&&r()<.5?-1:1;seq.push({i,m,t0,f});t0+=f[f.length-1][0]*tm+.9}let e=0,n=0;
+  // small-stick tricks get smaller rings, so an orbit is not free points
+  const size=SHAPES.map(q=>rad*clamp(Math.max(...q[2].map(f=>Math.max(Math.abs(f[1]-HOV),Math.abs(f[2]),Math.abs(f[3]),Math.abs(f[4]))))/.8,.45,1));
+  const nm=q=>SHAPES[q.i][0]+(SHAPES[q.i][3]?q.m>0?' right':' left':'');
+  return{follow:1,at(t){const k=Math.max(0,seq.findIndex((q,i)=>t<(seq[i+1]?.t0??1e9))),q=seq[k],z=clamp((t-q.t0)/tm,0,q.f[q.f.length-1][0]);let j=0;while(j<q.f.length-2&&z>q.f[j+1][0])j++;const K=q.f[j],B=q.f[j+1],w=ease(clamp((z-K[0])/(B[0]-K[0]),0,1)),c=i=>lerp(K[i],B[i],w),G=A()/.95,F=v=>clamp(v*G,-1,1),V={Throttle:clamp((c(1)-HOV)*G+HOV,-1,1),Yaw:F(c(2)*q.m),Pitch:F(c(3)),Roll:F(c(4)*q.m)},mm=M();
+   const R=size[q.i];return{tg:[{s:'l',x:V[mm.lx],y:V[mm.ly],r:R},{s:'r',x:V[mm.rx],y:V[mm.ry],r:R}],on:t>=q.t0&&t<=q.t0+q.f[q.f.length-1][0]*tm,w:hyp(V[mm.lx],V[mm.ly]-(mm.ly==='Throttle'?HOV:0))>R||hyp(V[mm.rx],V[mm.ry]-(mm.ry==='Throttle'?HOV:0))>R?1:.15,label:`${nm(q)}, ${Math.round(100*spd()/tm)}% of real speed`,sub:SHAPES[q.i][1]}},
+  // a tenth or two early or late still counts: the path matters more than the exact moment
+  hit(g,s,t){for(const k of[0,-.5,.5,-1,1])if(this.at(t+k*slack*spd()).tg.some(q=>q.s===g.s&&inside(q,s)))return true;return false},
+  rec(o,s){if(o.on){e+=(gap(o.tg[0],s)+gap(o.tg[1],s))/2;n++}},note(){this.q=track(Object.values(segs));return`Average gap ${(n?e/n*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}}
 };
 const IDS=Object.keys(D),lev=id=>S.lv[id]||3;
 
 /* ---------- plan ---------- */
 const WEEKS=[
- {n:'Learn each move',d:['hold','hop','clean'],mix:0,t:'Same drill four times in a row while the pinch is still new.',f:'Fly after: hover, slow box, single slow rolls.'},
- {n:'Shuffle them',d:['hop','trace','clean','float'],mix:1,t:'Never the same drill twice running. Scores usually dip. That is expected.',f:'Fly after: orbits both ways, punch-out and catch.'},
- {n:'Use both hands',d:['split','float','trace','clean'],mix:1,t:'Each hand gets its own job, and throttle never rests.',f:'Fly after: coordinated turns, yaw spins.'},
+ {n:'Learn each move',d:['hold','hop','clean'],mix:0,t:'Same drill four times in a row, one stick at a time, while the pinch is still new.',f:'Fly after: hover, slow box, single slow rolls.'},
+ {n:'Shuffle them',d:['split','trace','clean','float'],mix:1,t:'Never the same drill twice running, and both sticks stay live from here on. Scores usually dip. That is expected.',f:'Fly after: orbits both ways, punch-out and catch.'},
+ {n:'Use both hands',d:['split','shape','float','trace'],mix:1,t:'Each hand gets its own job, and the first tricks come in.',f:'Fly after: orbits, coordinated turns, yaw spins.'},
  {n:'Freestyle',d:['shape','split','float','hold'],mix:1,bl:1,t:'Trick paths, plus no-look rounds, because goggles hide your sticks.',f:'Fly after: power loops and split-S with height to spare.'}];
 const CHECK=['hold','trace','split'];
 const week=()=>S.wk||Math.min(4,Math.floor(S.log.length/5)+1);
 function build(w,n){const W=WEEKS[w-1],r=seeded(w*977+n*31+5);let o=[];
   if(!W.mix)W.d.forEach(d=>o.push(d,d,d,d));else for(let i=0;i<3;i++){let p;do p=shuf(W.d,r);while(p[0]===o[o.length-1]);o.push(...p)}
   let last={};o.forEach((d,i)=>last[d]=i);
-  return[...CHECK.map(id=>({id,check:1})),...o.map((id,i)=>({id,blind:!!W.bl&&(id==='hold'||id==='shape')&&i===last[id]}))]}
-const LEN=q=>q.check?20:30,REST=q=>q.check?8:12,mins=q=>Math.round(q.reduce((a,x)=>a+LEN(x)+REST(x)+3,0)/60);
+  return[...CHECK.map(id=>({id,check:1})),...o.map((id,i)=>({id,both:w>1,trick:0,blind:!!W.bl&&(id==='hold'||id==='shape')&&i===last[id]}))]}
+const warmup=()=>['trace','clean','split','shape'].map(id=>({id,warm:1,both:1,trick:0}));
+const LEN=q=>q.check?20:30,REST=q=>q.check?8:q.warm?6:12,mins=q=>Math.round(q.reduce((a,x)=>a+LEN(x)+REST(x)+3,0)/60);
 
 /* ---------- input ---------- */
 const st={lx:0,ly:0,rx:0,ry:0},ptr={};let pad=null,padErr='';
@@ -350,42 +395,62 @@ function readPtr(dt){if(pad)return;const th=axOf('Throttle');for(const s of['l',
 const bot={p:{lx:0,ly:HOV,rx:0,ry:0},v:{lx:0,ly:0,rx:0,ry:0}};
 function drive(o,dt,t,bad){const th=axOf('Throttle'),want={lx:0,ly:0,rx:0,ry:0};want[th]=HOV;
   for(const g of o?.tg||[]){want[g.s+'x']=g.x;want[g.s+'y']=g.y}
-  if(bad&&o?.tg?.length===2&&!o.label)for(const a of['x','y']){const l=want['l'+a],q=want['r'+a];want['l'+a]=l*.7+q*.4;want['r'+a]=q*.7+l*.4}
+  if(bad&&sel==='split')for(const a of['x','y']){const l=want['l'+a],q=want['r'+a];want['l'+a]=l*.7+q*.4;want['r'+a]=q*.7+l*.4}
   if(o?.alt){const a=o.alt,T=bad?.35+clamp((a.c-a.y)*5,-.35,.5):a.hv+(a.c-a.y)*2.6-a.v*1.7;want[th]=clamp(T*2-1,-1,1)}
   const w=bad?6.5:24,z=bad?.24:.95;
   for(const k in want){const ac=w*w*(want[k]-bot.p[k])-2*z*w*bot.v[k];bot.v[k]+=ac*dt;bot.p[k]+=bot.v[k]*dt}
   const out={...bot.p};if(bad){let i=0;for(const k in out)out[k]+=.06*Math.sin(t*(43+i*5)+i++)+.035*Math.sin(t*61+i);for(const g of o?.tg||[])if(g.ax){const k=g.s+(g.ax==='x'?'y':'x');out[k]+=.16*Math.abs(g.ax==='x'?g.x:g.y)}}
   for(const k in out)out[k]=clamp(out[k],-1,1);return out}
 
+/* ---------- both sticks live: a resting stick gets its own slow dashed ring, worth 30% ---------- */
+const both=()=>cur?!cur.check&&(cur.both===undefined?!!S.both:!!cur.both):!!S.both;
+function frame(o,z){if(!both())return o;const u=(run.L-1)/9,a=lerp(.05,.24,u),th=axOf('Throttle'),busy=new Set(o.tg.map(g=>g.s));if(o.alt)busy.add(th[0]);
+  return{...o,tg:[...o.tg,...['l','r'].filter(h=>!busy.has(h)).map(h=>({s:h,x:a*Math.sin(z*.55+1),y:(h+'y'===th?HOV:0)+a*Math.sin(z*.8),r:lerp(.3,.17,u),soft:1}))]}}
+const ahead=()=>lerp(.8,.3,((run?.L||6)-1)/9); // seconds of path shown in front of the ring, shorter as levels rise
+
 /* ---------- engine ---------- */
+const t0=()=>t,dayKey=()=>new Date().toLocaleDateString('en-CA'),today=()=>S.day.k===dayKey()?S.day.s:0;
+let segs={},pin=0,pall=0,parkS='',parkT=0,streak=0,rounds=[];
 let tt=0,rest0=null,slid=0,sel='trace',mode='live',run=null,cur=null,Q=[],qi=0,t=0,tin=0,tall=0,left=0,paused=false,exBad=false,out=null,used=false,session=null,trail=[],lastBeep=0;
 let ac;const beep=(f,d=.07)=>{if(!S.snd)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
-const pct=()=>run?.score?run.score():tall?tin/tall*100:0;
-function example(bad){mode='ex';exBad=bad;run=D[sel].mk(6,seeded(11),amp);rest0=null;t=tt=tin=tall=0;out=null;trail=[];Object.assign(bot.p,{lx:0,ly:0,rx:0,ry:0});for(const k in bot.v)bot.v[k]=0;paint()}
+const pct=()=>{const m=run?.score?run.score():tall?tin/tall*100:0;return pall>1?m*.7+pin/pall*30:m};
+const fresh=()=>{t=tt=tin=tall=pin=pall=parkT=0;parkS='';segs={};out=null;trail=[]};
+function example(bad){mode='ex';exBad=bad;run=D[sel].mk(6,seeded(11),amp);run.L=6;rest0=null;fresh();Object.assign(bot.p,{lx:0,ly:0,rx:0,ry:0});for(const k in bot.v)bot.v[k]=0;paint()}
 function live(){mode='live';run=null;out=null;trail=[];Q=[];cur=null;session=null;paused=false;paint()}
 function begin(q,isSess){if(pad&&!S.cal[pad.id]){openSetup();return}
-  Q=q;qi=-1;scores=[];used=!!pad;session=isSess?{id:Date.now(),w:week(),c:{},n:0}:null;next()}
-function next(){qi++;if(qi>=Q.length)return finish();cur=Q[qi];sel=cur.id;run=D[sel].mk(cur.check?4:lev(sel),cur.check?seeded(S.log.length*7+qi+3):Math.random,cur.check?()=>TEST:amp);mode='count';left=3;lastBeep=4;t=tt=tin=tall=0;out=null;trail=[];paint()}
+  Q=q;qi=-1;scores=[];rounds=[];streak=0;used=!!pad;session=isSess?{id:Date.now(),w:week(),c:{},n:0}:null;next()}
+function next(){qi++;if(qi>=Q.length)return finish();cur=Q[qi];sel=cur.id;const L=cur.check?4:cur.warm?Math.max(1,lev(sel)-2):lev(sel);run=D[sel].mk(L,cur.check?seeded(S.log.length*7+qi+3):Math.random,cur.check?()=>TEST:amp);run.L=L;mode='count';left=3;lastBeep=4;fresh();paint()}
 let msg='',scores=[];
-function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=lev(sel);if(!pad)used=false;let lvl='';
-  if(!cur.check&&!cur.blind&&used){if(p>=80&&L<10){S.lv[sel]=L+1;lvl=`Level ${L} to ${L+1}.`}else if(p<50&&L>1){S.lv[sel]=L-1;lvl=`Level ${L} to ${L-1}, to keep it useful.`}else lvl=`Level ${L} stays.`}
+function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=run.L;if(!pad)used=false;let lvl='',tip=run.tip?.()||'',brk='';
+  if(cur.blind)tip='No-look rounds test feel. Compare this with your normal score.';
+  else if(cur.check)tip='Cold test done. No tips here, so every test day is the same.';
+  if(!cur.check&&!cur.blind&&!cur.warm&&used){if(p>=75&&L<10){if(S.speed>=100){S.lv[sel]=L+1;lvl=`Level ${L} to ${L+1}.`}else lvl=`Good enough to level up, once you do it at 100% speed.`}else if(p<50&&L>1){S.lv[sel]=L-1;lvl=`Level ${L} to ${L-1}, to keep it useful.`}else lvl=`Level ${L} stays.`}
   if(session){session.n++;if(cur.check){session.c[sel]=p;if(sel==='hold')session.c.wob=+run.val().toFixed(2)}}
-  if(used)save();
-  scores.push(p);msg={p,note,lvl};mode='rest';left=REST(cur);if(qi===Q.length-1&&!session)left=0;paint()}
-function finish(){const s=session,ok=s&&used&&s.n>=8;if(ok){S.log.push({v:2,id:s.id,w:s.w,c:s.c,n:s.n});save()}
-  const d=S.log.length;mode='done';msg={...msg,end:s?(ok?`Session ${d} saved. Now fly it: ${WEEKS[s.w-1].f.replace('Fly after: ','')}`:'Session over. Only full planned sessions on a set-up radio are saved.'):(scores.length>1?`${scores.length} rounds of ${D[sel].n} done: ${scores.map(x=>x+'%').join(', ')}.`:'Round done.')+(used?'':' Mouse and touch rounds are for trying things out and are not saved.')};
+  mode='rest';left=REST(cur);
+  if(used){const was=today();S.day={k:dayKey(),s:was+LEN(cur)};const m=S.day.s;if(sel==='hold'&&run.q)S.tr=S.tr?S.tr*.8+run.q.sh*.2:run.q.sh;
+    streak+=LEN(cur);if(streak>=300&&qi<Q.length-1){streak=0;left=30;brk='Longer break: let go of the sticks.'}
+    for(const[q,w]of[[1200,'20 minutes of stick time today. Take a couple of minutes off.'],[2400,'About 40 minutes of stick time today. That is a sensible place to stop.']])if(was<q&&m>=q)brk=w;
+    rounds.push({p,L});const same=rounds.filter(x=>x.L===L);if(!session&&!brk&&same.length>3&&Math.max(...same.slice(-2).map(x=>x.p))<=Math.max(...same.map(x=>x.p))-15)brk='Your scores are sliding. This is a good place to stop.';save()}
+  scores.push(p);msg={p,note,lvl,tip,brk};if(qi===Q.length-1&&!session)left=0;paint()}
+function finish(){const s=session,ok=s&&used&&s.n>=8;if(ok){S.log.push({v:3,id:s.id,w:s.w,c:s.c,n:s.n});save()}
+  const d=S.log.length;mode='done';msg={...msg,end:s?(ok?`Session ${d} saved. Now fly it: ${WEEKS[s.w-1].f.replace('Fly after: ','')}`:'Session over. Only full planned sessions on a set-up radio are saved.'):(cur?.warm?'Warmed up. Go fly.':scores.length>1?`${scores.length} rounds of ${D[sel].n} done: ${scores.map(x=>x+'%').join(', ')}.`:'Round done.')+(used?'':' Mouse and touch rounds are for trying things out and are not saved.')};
   session=null;run=null;cur=null;Q=[];refresh()}
 function stopAll(){if(session&&session.n>=8)finish();else live();refresh()}
 
 function tick(dt){readPad();readPtr(dt);
   if(mode==='ex'&&pad&&S.cal[pad.id]){rest0??={...st};if(slid>0)rest0={...st};if(['Yaw','Pitch','Roll'].some(n=>Math.abs(st[axOf(n)]-rest0[axOf(n)])>.7))live()}
   slid=Math.max(0,slid-dt);
-  if(mode==='ex'){t+=dt;const s=drive(!exBad&&run.at?run.at(tt+.08*spd()):out,dt,t,exBad);play(dt,s);if(t>30)example(exBad);return}
+  if(mode==='ex'){t+=dt;const s=drive(!exBad&&run.at?frame(run.at(tt+.08*spd()),tt+.08*spd()):out,dt,t,exBad);play(dt,s);if(t>30)example(exBad);return}
   if(paused)return;
   if(mode==='count'){left-=dt;const n=Math.ceil(left);if(n<lastBeep&&n>0){beep(330);lastBeep=n}if(left<=0){mode='run';beep(660,.12);paint()}}
   else if(mode==='run'){t+=dt;play(dt,st);if(t>=LEN(cur))endRound()}
   else if(mode==='rest'){left-=dt;if(left<=0){if(qi===Q.length-1)finish();else next()}}}
-function play(dt,s){tt+=dt*spd();out=run.at?run.at(tt):run.step(dt,tt,s);if(run.at)out.ok=out.tg.every(g=>inside(g,s));if(run.rec)run.rec(out,s,tt);if(out.on&&!run.score){tall+=dt;if(out.ok)tin+=dt}out.st={...s};trail.push(out.st);if(trail.length>26)trail.shift()}
+function play(dt,s){tt+=dt*spd();out=frame(run.at?run.at(tt):run.step(dt,tt,s),tt);
+  for(const g of out.tg)g.hit=!g.soft&&run.hit?run.hit(g,s,tt):inside(g,s);
+  if(run.at)out.ok=out.tg.every(g=>g.soft||g.hit);if(run.rec)run.rec(out,s,tt);if(out.on&&!run.score){const w=out.w??1;tall+=dt*w;if(out.ok)tin+=dt*w}
+  const soft=out.tg.find(g=>g.soft);if(soft){if(soft.s!==parkS){parkS=soft.s;parkT=0}parkT+=dt*spd();if(parkT>1.2){pall+=dt;if(soft.hit)pin+=dt}}
+  if(mode==='run'&&run.follow&&out.on)for(const g of out.tg)if(!g.soft)(segs[g.s+(out.seg??0)]??=[]).push([t,g.x,g.y,s[g.s+'x'],s[g.s+'y']]);
+  out.st={...s};trail.push(out.st);if(trail.length>26)trail.shift()}
 
 /* ---------- drawing ---------- */
 const cv=$('cv'),g2=cv.getContext('2d');let W=0,H=0,sz=0,mid=0;
@@ -402,16 +467,17 @@ function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,
     g2.strokeStyle='#5a5443';g2.lineWidth=1;g2.beginPath();g2.moveTo(c-k,d);g2.lineTo(c+k,d);g2.moveTo(c,d-k);g2.lineTo(c,d+k);for(let i=-4;i<=4;i++){const q=i*k/4;g2.moveTo(c+q,d-4);g2.lineTo(c+q,d+4);g2.moveTo(c-4,d+q);g2.lineTo(c+4,d+q)}g2.stroke();
     g2.fillStyle='#17150f';g2.font=font(clamp(sz*.05,13,16));g2.textAlign='center';g2.fillText(`${m[h+'y']} up and down, ${m[h+'x'].toLowerCase()} across`,c,sz+21,sz)}
   if(slid>0)for(const h of['l','r']){const[c,d]=cen(h);g2.globalAlpha=Math.min(1,slid*2);g2.setLineDash([7,7]);g2.strokeStyle='#fff';g2.lineWidth=2;circ(c,d,(cur?.check?TEST:amp())*k);g2.stroke();g2.setLineDash([]);g2.globalAlpha=1}
-  if(run?.at&&out)for(const a of[.2,.4,.6,.8]){const o=run.at(tt+a*spd());if(o.on)for(const q of o.tg){const[x,y]=px(q.s,q.x,q.y);g2.fillStyle='#fff';g2.globalAlpha=.85-a*.7;circ(x,y,sz*.011);g2.fill()}g2.globalAlpha=1}
-  for(const q of out?.tg||[]){const[x,y]=px(q.s,q.x,q.y),i=inside(q,s);
+  if(run?.at&&out&&!cur?.check)for(const f of[.25,.5,.75,1]){const a=f*ahead(),o=run.at(tt+a*spd());if(o.on)for(const q of o.tg){const[x,y]=px(q.s,q.x,q.y);g2.fillStyle='#fff';g2.globalAlpha=1-f*.7;circ(x,y,sz*.011);g2.fill()}g2.globalAlpha=1}
+  for(const q of out?.tg||[]){const[x,y]=px(q.s,q.x,q.y),i=q.hit??inside(q,s);
+    if(q.soft){circ(x,y,q.r*k);g2.strokeStyle='#fff';g2.lineWidth=i?3:1.5;g2.setLineDash([6,6]);g2.stroke();g2.setLineDash([]);continue}
     if(q.ax){const[c,d]=cen(q.s),b=q.c*k,l=k*.98;g2.fillStyle='#f7c60026';g2.strokeStyle='#f7c600';g2.lineWidth=1.5;g2.beginPath();q.ax==='x'?g2.rect(c-l,d-b,l*2,b*2):g2.rect(c-b,d-l,b*2,l*2);g2.fill();g2.stroke()}
     circ(x,y,q.r*k);g2.fillStyle=i?'#f7c600':'#f7c60030';g2.fill();g2.strokeStyle='#f7c600';g2.lineWidth=i?4:2.5;g2.stroke()}
   const act=new Set((out?.tg||[]).map(q=>q.s));if(out?.alt)act.add(axOf('Throttle')[0]);
-  for(const h of['l','r']){if(hide&&act.has(h)){const[c,d]=cen(h);g2.fillStyle='#fff';g2.font=font(14);g2.textAlign='center';g2.fillText('Stick hidden',c,sz-14);continue}
+  for(const h of['l','r']){if(hide&&out?.tg.some(q=>q.s===h&&!q.soft)){const[c,d]=cen(h);g2.fillStyle='#fff';g2.font=font(14);g2.textAlign='center';g2.fillText('Stick hidden',c,sz-14);continue}
     if(trail.length>2&&act.has(h)){g2.strokeStyle='#ffffff66';g2.lineWidth=2;g2.beginPath();trail.forEach((p,i)=>{const[x,y]=px(h,p[h+'x'],p[h+'y']);i?g2.lineTo(x,y):g2.moveTo(x,y)});g2.stroke()}
     const[c,d]=cen(h),[x,y]=px(h,s[h+'x'],s[h+'y']),r=sz*.036;g2.globalAlpha=run&&!act.has(h)?.4:1;
     g2.strokeStyle='#8d8878';g2.lineWidth=sz*.022;g2.lineCap='round';g2.beginPath();g2.moveTo(lerp(c,x,.25),lerp(d,y,.25));g2.lineTo(x,y);g2.stroke();
-    const lost=out?.on&&act.has(h)&&out.tg.some(q=>q.s===h&&!inside(q,s));circ(x,y,r);g2.fillStyle=lost?'#ff5a3c':'#fff';g2.fill();g2.strokeStyle='#17150f';g2.lineWidth=2;g2.stroke();circ(x,y,r*.35);g2.fillStyle='#17150f';g2.fill();g2.globalAlpha=1}
+    const lost=out?.on&&act.has(h)&&out.tg.some(q=>q.s===h&&!(q.hit??inside(q,s)));circ(x,y,r);g2.fillStyle=lost?'#ff5a3c':'#fff';g2.fill();g2.strokeStyle='#17150f';g2.lineWidth=2;g2.stroke();circ(x,y,r*.35);g2.fillStyle='#17150f';g2.fill();g2.globalAlpha=1}
   const bx=W/2-mid*.28,bw=mid*.56;g2.fillStyle='#17150f22';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();
   if(out?.alt){const a=out.alt,Y=v=>sz*(.95-v*.9);g2.fillStyle='#1f1c16';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();g2.fillStyle=out.ok?'#f7c600':'#f7c60066';g2.fillRect(bx,Y(a.c+a.h),bw,Y(a.c-a.h)-Y(a.c+a.h));
     const y=Y(a.y),q=bw*.36;g2.strokeStyle=out.ok?'#17150f':'#fff';g2.lineWidth=3;g2.beginPath();g2.moveTo(W/2-q,y);g2.lineTo(W/2+q,y);g2.moveTo(W/2-q,y-5);g2.lineTo(W/2-q,y+2);g2.moveTo(W/2+q,y-5);g2.lineTo(W/2+q,y+2);g2.stroke();g2.fillStyle=g2.strokeStyle;g2.fillRect(W/2-q*.35,y-3,q*.7,7)}
@@ -421,26 +487,27 @@ function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,
 /* ---------- text ---------- */
 let lastTxt='',lastOver='';
 function hud(){const d=D[sel];let v='',c=d.cue;
-  if(mode==='run'||mode==='ex'){v=`${Math.round(pct())}%  ·  ${Math.max(0,Math.ceil((mode==='ex'?30:LEN(cur))-t))} s`;if(out?.label)c=out.label+(out.sub?': '+out.sub:'.')}
+  if(mode==='run'||mode==='ex'){v=(cur?.check?'':`${Math.round(pct())}%  ·  `)+`${Math.max(0,Math.ceil((mode==='ex'?30:LEN(cur))-t))} s`;if(out?.label)c=out.label+(out.sub?': '+out.sub:'.')}
   if(mode==='ex')c=(exBad?'Sloppy example. ':'Good example. ')+(out?.label?c:exBad?d.slip:d.good);
+  const fix=(mode==='rest'||mode==='done')&&msg.tip;if(fix)c=(cur?.check||cur?.blind||/^(Cold|No-look|Very steady|Clean stops|Clean round|Nicely|Timing|On your \w+ hand: (Timing|Clean)|Very little)/.test(fix)?'':'Fix next: ')+fix;$('cue').classList.toggle('fix',!!fix);
   if(v+c!==lastTxt){lastTxt=v+c;$('live').textContent=v;$('cue').textContent=c}
   let o='';if(paused)o='<b>Paused</b>';
-  else if(mode==='count')o=`<b>${Math.max(1,Math.ceil(left))}</b><span>${cur.check?'Cold test: ':''}${d.n}${cur.blind?', no-look':''}</span><span>${d.cue}</span>`;
-  else if(mode==='rest'){const n=Q[qi+1];o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span>${n?`<span>Shake your hands out. Next in ${Math.ceil(left)}: ${D[n.id].n}</span>`:''}`}
-  else if(mode==='done')o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span><span>${msg.end}</span>`;
+  else if(mode==='count')o=`<b>${Math.max(1,Math.ceil(left))}</b><span>${cur.check?'Cold test: ':cur.warm?'Warm-up: ':''}${d.n}${cur.blind?', no-look':''}</span><span>${d.cue}</span>`;
+  else if(mode==='rest'){const n=Q[qi+1];o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span>${n?`<span>${msg.brk||'Let go of the sticks.'} Next in ${Math.ceil(left)}: ${D[n.id].n}</span>`:''}`}
+  else if(mode==='done')o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span><span>${msg.end} ${msg.brk||''}</span>`;
   if(o!==lastOver){lastOver=o;$('over').hidden=!o;$('over').innerHTML=o}
   const r=pad?(S.cal[pad.id]?`Radio ready: ${nameOf(pad.id)}`:`Found ${nameOf(pad.id)}. Set up its sticks before you start.`):S.radio&&!padErr?'The radio you picked is not showing. Plug it in and move a stick, or pick another.':padErr?'This window blocks USB radios. Use the downloaded file version in Chrome or Edge.':'No radio yet. Plug it in by USB, choose USB Joystick (HID), and push a stick to a corner. You can drag the sticks here to try it.';
   if($('rtxt').textContent!==r){$('rtxt').textContent=r;paint()}}
 function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
-  $('name').textContent=d.n+(cur?.check?', cold test':run||mode==='live'||mode==='done'?`, level ${mode==='ex'?6:cur?.check?4:lev(sel)}`:'');
+  $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':run||mode==='live'||mode==='done'?`, level ${mode==='ex'?6:cur?.check?4:lev(sel)}`:'');
   for(const i of['sess','one','exg','exb'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
-  {const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%';$('speed').value=S.speed;$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%';for(const i of['reach','nearer','farther','speed','slower','faster'])$(i).disabled=fix}$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
+  {const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('speed').value=S.speed;$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','nearer','farther','speed','slower','faster'])$(i).disabled=fix}$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||sel==='split'||sel==='shape';$('both').checked=!!S.both;$('tw').hidden=busy||sel!=='shape';$('trick').value=S.trick;$('today').textContent=today()?`Stick time today: ${Math.max(1,Math.round(today()/60))} min`:'';$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
   $('list').innerHTML=IDS.map(i=>`<button data-d="${i}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>Level ${lev(i)}</i></button>`).join('');
   $('guide').innerHTML=[['A good rep',d.good],['The usual slip',d.slip],['Where you fly it',d.fly],['Why it is here',WHY[d.ref]]].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
 const lk=(u,t)=>`<a href="${u}">${t}</a>`;
 const WHY={steady:'Older adults who practised skilled finger moves held a light pinch steadier than those who did not. <a href="#science">See the study</a>',
  speed:'Practice on a precision wrist task made movements smoother and less scattered, at every speed tested. <a href="#science">See the study</a>',
- two:'Four days of two-handed tracking cut errors more than no practice did. <a href="#science">See the study</a>',
+ two:'Parts that happen together in real flying are best practised together. <a href="#science">See the study</a>',
  pilots:'Racing pilots’ eyes ran about 0.2 seconds ahead of the drone’s thrust, so the dots show the path before you reach it. <a href="#science">See the study</a>'};
 
 /* ---------- plan, hands, progress, science ---------- */
@@ -455,20 +522,34 @@ $('hd').innerHTML=HANDS.map((h,i)=>`<div><svg viewBox="0 0 330 150" aria-hidden=
 let tmr=null;$('hd').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const reset=()=>{if(tmr){clearInterval(tmr.i);tmr.b.textContent='Start 60 s timer'}};if(tmr?.b===b){reset();tmr=null;return}reset();const end=Date.now()+6e4,f=()=>{const n=Math.ceil((end-Date.now())/1e3);if(n<=0){reset();tmr=null;b.textContent='Done. Swap hands';beep(520,.3);return}b.textContent=n+' s left, tap to stop'};tmr={b,i:setInterval(f,250)};f()});
 
 const STUDIES=[
- ['Thumb and finger together beat a single finger','In a pointing test, a thumb-and-index pinch carried about 4.5 bits per second. The index finger alone managed about 3.0, the wrist and forearm about 4.1.','You train thumb and index as one unit: thumb on top, index on the front.','10 people, computer pointing, no sticks. Thumb alone and thumb-on-top grips were not measured.','https://www.yorku.ca/mack/CHI97.html','Balakrishnan and MacKenzie, 1997'],
- ['Finger practice makes a light pinch steadier','After skilled finger training, 14 older adults controlled gentle pinch force better, kept a steadier hand and moved small objects faster than untrained peers.','Rock steady, Throttle float and the hand drills all ask for low, even force.','Small group, older adults only.','https://pubmed.ncbi.nlm.nih.gov/11487606/','Ranganathan and colleagues, 2001'],
- ['Hand training helps healthy adults, probably','A 2025 review pooled 22 trials with 1,017 people. Dexterity improved strongly, but only five trials measured it.','Hand drills back up the stick work.','The authors rate certainty as likely low.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12524766/','Akbaş, 2025'],
- ['Skill shows up as less scatter','Three days and about 1,080 wrist movements made people smoother and more consistent. Gains reached speeds they had never practised.','Scores reward staying in the ring. The app tracks your wobble, and each level tightens the ring or raises the speed.','50 adults, wrist task.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3404800','Shmuelof, Krakauer and Mazzoni, 2012'],
- ['Gains stick to what you practised','In a follow-up from the same group, success rose on the trained task and not on an untrained one.','Both hands get equal time, and every session ends with a move to fly.','Brain-imaging study, wrist task.','https://pmc.ncbi.nlm.nih.gov/articles/PMC4122746','Shmuelof and colleagues, 2014'],
- ['Shuffled practice lasts better in the lab','Mixing tasks beat repeating them for later recall (effect 0.63 overall, 0.92 in labs). In real-world settings the effect was small and could be zero (0.23).','Week 1 repeats each drill. From week 2 the order is shuffled.','Strong in labs, unproven on the field.','https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/','Czyż and colleagues, 2024'],
- ['Spread sessions out','People who left 12 hours between sessions sped up more on a sequence task than people who left 10 minutes. Accuracy did not differ.','One short session a day in place of one long one a week.','30 adults over two days.','https://pmc.ncbi.nlm.nih.gov/articles/PMC4395711','Kwon and colleagues, 2015'],
- ['Short breaks are for fatigue, not magic','Early work claimed you learn during 10-second rests. Five experiments in 2025 found the boost fades within seconds and final skill is the same.','Rests are there to keep your hands fresh. Skip one if you feel fine.','Tested on simple tapping sequences.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12595466/','PNAS, 2025'],
- ['Two hands can learn to do different things','Four days of two-handed dial tracking lowered errors more than no practice, and gains levelled off by day three.','Split hands practice starts in week 3, with harder rhythms at higher levels.','22 adults, 40-minute sessions, dials.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3157395','Sisti and colleagues, 2011'],
- ['Good pilots look ahead','In 21 experienced racers, gaze led the drone’s thrust direction by about 0.2 seconds, and eyes landed on a gate about 1.5 seconds early. Some pilots pinched and some used thumbs.','Small dots show the path before the ring gets there. Watch those.','Simulator. Grip styles were not compared.','https://arxiv.org/abs/2103.04672','Pfeiffer and Scaramuzza, 2021'],
- ['Watch the target or feel the fingers? Unsettled','A 2021 review found that thinking about the result beats thinking about your body. A 2024 re-analysis blames that finding on reporting bias.','Cues point at the ring because that is where your eyes are anyway. Use whichever works for you.','Reviews disagree.','https://digitalscholarship.unlv.edu/kns_fac_articles/428','Chua and colleagues, 2021; McKay and colleagues, 2024']];
-$('studies').innerHTML=STUDIES.map(s=>`<div class="st"><div><h3>${s[0]}</h3><p>${s[1]}</p></div><p><strong>In this trainer:</strong> ${s[2]}</p><p>${s[3]}<small>${lk(s[4],s[5])}</small></p></div>`).join('');
+ 'How you practise',
+ ['Practise both sticks together','When two parts happen at the same time in the real task, training them apart carried over worse (effect −0.35). Keeping the whole task and shifting the focus did well (+0.74).','From week 2 the resting stick gets its own dashed ring, worth 30% of the score.','US Army review of 22 studies, mostly simulator and thinking tasks.',[['https://apps.dtic.mil/sti/pdfs/ADA602128.pdf','US Army Research Institute, 2014']]],
+ ['Hard enough to miss sometimes','In a paddle game, people missing 30% of the time learned more than people missing 15%. In a drawing task, 49% success beat 72%.','You level up at 75% and drop a level below 50%. Level-ups need 100% speed.','Single short sessions. The exact cut-offs are a design choice.',[['https://www.biorxiv.org/content/10.1101/2023.07.19.549705.full.pdf','Al-Fawakhiri and colleagues, 2023 preprint'],['https://personal.fgb.vu.nl/~jsmeets/2026/Reward_percentage-SRP26.pdf','van der Kooij and colleagues, 2026']]],
+ ['Shuffled practice lasts better in the lab','Mixing tasks beat repeating them for later recall (effect 0.63 overall, 0.92 in labs). In real-world settings the effect was small and could be zero (0.23).','Week 1 repeats each drill. From week 2 the order is shuffled. Start session repeats one drill because you picked it.','Strong in labs, unproven on the field.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/','Czyż and colleagues, 2024']]],
+ ['Skill shows up as less scatter','Three days and about 1,080 wrist movements made people smoother and more consistent. Gains reached speeds they had never practised.','Scores reward staying in the ring. After each round you see what went wrong: late, too small, too big, off centre or shaky.','50 adults, wrist task. The tips themselves have not been tested.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC3404800','Shmuelof, Krakauer and Mazzoni, 2012']]],
+ ['Gains stick to what you practised','In a follow-up from the same group, success rose on the trained task and not on an untrained one.','Every planned session ends with a move to fly. Fly it in a simulator the same day.','Brain-imaging study, wrist task.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC4122746','Shmuelof and colleagues, 2014']]],
+ ['Hiding the score does not speed up learning','75 studies with 2,228 people showed no dependable gain from giving less feedback.','The live score stays on in practice. Cold tests hide it, and the dots ahead, only to keep the test fair.','Most of the studies were too small to be sure.',[['https://www.sciencegate.app/document/10.31234/osf.io/v2cp7','McKay and colleagues, 2022']]],
+ ['Spread sessions out','People who left 12 hours between sessions sped up more on a sequence task than people who left 10 minutes. Accuracy did not differ.','One short session a day in place of one long one a week.','30 adults over two days.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC4395711','Kwon and colleagues, 2015']]],
+ ['A missed week costs little','Across many skills, half the accuracy gained is still there after about six and a half months without practice.','Your levels never drop because you took time off.','Large review. Single skills vary.',[['https://pubmed.ncbi.nlm.nih.gov/40455501/','Psychological Bulletin, 2025']]],
+ ['Short breaks are for fatigue, not magic','Early work claimed you learn during 10-second rests. Five experiments in 2025 found the boost fades within seconds and final skill is the same.','Rests are there to keep your hands fresh. Skip one if you feel fine.','Tested on simple tapping sequences.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC12595466/','PNAS, 2025']]],
+ ['Watch the target or feel the fingers? Unsettled','A 2021 review found that thinking about the result beats thinking about your body. A 2024 re-analysis blames that finding on reporting bias.','Cues point at the ring because that is where your eyes are anyway. Use whichever works for you.','Reviews disagree.',[['https://digitalscholarship.unlv.edu/kns_fac_articles/428','Chua and colleagues, 2021; McKay and colleagues, 2024']]],
+ 'Your hands',
+ ['Thumb and finger together beat a single finger','In a pointing test, a thumb-and-index pinch carried about 4.5 bits per second. The index finger alone managed about 3.0, the wrist and forearm about 4.1.','You train thumb and index as one unit: thumb on top, index on the front.','10 people, computer pointing, no sticks. Thumb alone and thumb-on-top grips were not measured.',[['https://www.yorku.ca/mack/CHI97.html','Balakrishnan and MacKenzie, 1997']]],
+ ['A tighter grip is not always wrong','Ten men gripped harder when a path got narrow, and a harder grip went with straighter movement. Their grip eased with practice.','The advice is as light as still gives control, then let go between rounds.','Whole-hand grip on a reaching task.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC6658916/','Takagi and colleagues, 2019']]],
+ ['Finger practice makes a light pinch steadier','After skilled finger training, 14 older adults controlled gentle pinch force better, kept a steadier hand and moved small objects faster than untrained peers.','Rock steady, Throttle float and the hand drills all ask for low, even force.','Small group, older adults only.',[['https://pubmed.ncbi.nlm.nih.gov/11487606/','Ranganathan and colleagues, 2001']]],
+ ['Hand training helps healthy adults, probably','A 2025 review pooled 22 trials with 1,017 people. Dexterity improved strongly, but only five trials measured it.','Hand drills back up the stick work.','The authors rate certainty as likely low.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC12524766/','Akbaş, 2025']]],
+ ['Two hands can learn to do different things','Four days of two-handed dial tracking lowered errors more than no practice, and gains levelled off by day three.','Split hands practice starts in week 2, with harder rhythms at higher levels.','22 adults, 40-minute sessions, dials.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC3157395','Sisti and colleagues, 2011']]],
+ ['Warm up, and warm your fingers','12 of 13 surgery studies found that a short warm-up helped. In cold air, finger skill began to drop once finger skin fell below about 23 °C.','The Plan tab has a 3-minute warm-up for before you fly.','Surgeons, mostly weak studies. The cold test had 14 people.',[['https://eprints.whiterose.ac.uk/id/eprint/105184/1/Surg_Endoscopy_Manuscript_Revised_240616.pdf','Pike and colleagues, 2017'],['https://pmc.ncbi.nlm.nih.gov/articles/PMC12059468/','Chapman and colleagues, 2025']]],
+ ['Sore hands are common in gamers','About 1 in 5 esports players had hand, wrist or finger pain in a given week.','The app counts your stick time, adds a longer break every five minutes or so, and suggests stopping at about 40 minutes.','No safe limit is known. These times are cautious guesses.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC12764727/','Soffner and colleagues, 2026']]],
+ ['Jerkiness can be measured fairly','Of the common smoothness measures, spectral arc length held up best when the signal was noisy.','Quick hops shows it as jerkiness. Compare it only with your own past rounds.','Tested on arm movements and simulations.',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC4674971','Balasubramanian and colleagues, 2015']]],
+ 'Flying',
+ ['Good pilots look ahead','In 21 experienced racers, gaze led the drone’s thrust direction by about 0.2 seconds, and eyes landed on a gate about 1.5 seconds early. Some pilots pinched and some used thumbs.','Small dots show the path before the ring gets there. They get shorter as your level rises.','Simulator. Grip styles were not compared.',[['https://arxiv.org/abs/2103.04672','Pfeiffer and Scaramuzza, 2021']]],
+ ['Roll and yaw arrive together','In the same pilots, roll and yaw moved almost as one, about 0.05 seconds apart.','The coordinated turn starts both at once.','Racing in a simulator.',[['https://arxiv.org/abs/2103.04672','Pfeiffer and Scaramuzza, 2021']]],
+ ['Experts commit and repeat','On a real track, five professionals used far more throttle than five beginners (70% against 39%) and repeated their lines more closely. They entered the split-S mainly with roll.','Tricks use full stick at 100% ring distance, and higher levels move towards real speed.','Racing, 10 pilots.',[['https://arxiv.org/abs/2109.07307','Pfeiffer and Scaramuzza, 2021']]],
+ ['The trick paths are pilot opinion','No study found here publishes stick paths for freestyle tricks. The order of moves comes from written tutorials, which disagree in places.','Timing and amounts were fitted in a simple flight model of a 5-inch quad. Treat them as a way to learn the order.','Not recordings of real flights.',[['https://www.fpvware.com/blog/fpv-freestyle-tricks-tutorial.html','FPVware tutorial'],['https://rotorriot.com/blogs/tutorials-guides/fpv-freestyle-tricktionary','Rotor Riot Tricktionary']]]];
+$('studies').innerHTML=STUDIES.map(s=>typeof s==='string'?`<h2 class="gr">${s}</h2>`:`<div class="st"><div><h3>${s[0]}</h3><p>${s[1]}</p></div><p><strong>In this trainer:</strong> ${s[2]}</p><p>${s[3]}<small>${s[4].map(l=>lk(l[0],l[1])).join('<br>')}</small></p></div>`).join('');
 
-const tests=()=>S.log.filter(l=>l.v===2); // older sessions used closer rings, so their scores don't compare
+const tests=()=>S.log.filter(l=>l.v===3); // older tests showed the live score and look-ahead dots, so their scores don't compare
 function chart(el,vals,name){const w=el.clientWidth||300,h=170,p=28,X=i=>vals.length<2?w/2:p+i*(w-p-34)/(vals.length-1),Y=v=>h-22-v*(h-40)/100;
   el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=[0,50,100].map(v=>`<path d="M${p} ${Y(v)}H${w}" stroke="var(--line)"/><text x="0" y="${Y(v)+5}" font-size="13" fill="var(--dim)">${v}</text>`).join('')+(vals.length?`<path d="M${vals.map((v,i)=>X(i)+' '+Y(v)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===vals.length-1?6:3.5}" fill="${i===vals.length-1?'var(--red)':'var(--ink)'}"><title>${name}, test ${i+1} of ${vals.length}: ${v}%</title></circle>`).join(''):`<text x="${w/2}" y="${Y(50)-8}" text-anchor="middle" font-size="15" fill="var(--dim)">First planned session goes here</text>`)}
 function refresh(){const w=week(),n=S.log.length;
@@ -507,8 +588,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.flip)flip(b.dataset.flip);
   else if(b.dataset.d){sel=b.dataset.d;example(false)}
   else if(b.dataset.w){S.wk=+b.dataset.w;save();refresh()}
+  else if('warm'in b.dataset){location.hash='train';route();begin(warmup(),false)}
   else if(b.id==='auto'){S.wk=0;save();refresh()}
   else if('go'in b.dataset){location.hash='train';route();begin(build(week(),S.log.length),true)}});
+$('trick').replaceChildren(new Option('Mixed, by level','mix'),...SHAPES.map(q=>new Option(q[0],q[0])));$('trick').value=S.trick;
+$('trick').onchange=e=>{S.trick=e.target.value;save();example(false)};
+$('both').onchange=e=>{S.both=e.target.checked?1:0;save();example(mode==='ex'&&exBad)};
 const ROUNDS=6,solo=n=>begin(Array.from({length:n},()=>({id:sel,blind:$('blind').checked&&(sel==='hold'||sel==='shape')})),false);
 $('sess').onclick=()=>solo(ROUNDS);$('one').onclick=()=>solo(1);
 const setReach=v=>{S.reach=clamp(v,0,100);slid=1.6;save();if(mode==='live'||mode==='done')example(false);else paint()};
