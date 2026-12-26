@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FPV Aim Trainer</title>
-<meta name="claude:search" content="FPV Aim Trainer. A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float nine freestyle tricks, full snaps, tiny centre moves, stick memory, a live quad, coordinated yaw spins and rolls matched to your camera angle, and a guided warm-up. Says what to fix after each round. Has a preview of every drill, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Looks like a gray handheld radio with an LCD screen, black gimbals and rubber keys. Also: stick trainer, gimbal practice game.">
+<meta name="claude:search" content="FPV Aim Trainer. A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float nine freestyle tricks, full snaps, tiny centre moves, stick memory, a live quad, coordinated yaw spins and rolls matched to your camera angle, roll and yaw turns that stop on a mark, and a guided warm-up. Says what to fix after each round. Has a preview of every drill, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Looks like a gray handheld radio with an LCD screen, black gimbals and rubber keys. Also: stick trainer, gimbal practice game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&family=VT323&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#17150f,#f4efe0);--soft:light-dark(#f3f0e6,#28251d);--dim:light-dark(#5d584a,#b8b09a);--line:light-dark(#d9d3c0,#474231);--yel:light-dark(#f7c600,#e3b500);--on:#17150f;--red:light-dark(#c22a12,#ff7a5e);--case:#1f1c16}
@@ -67,7 +67,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 @media(max-width:560px){#reachw>div{flex-wrap:wrap}#reach{order:-1;flex-basis:100%}#reachw span:last-child{margin-left:auto}}
 .pick,#trick,#side{max-width:min(100%,20em);text-overflow:ellipsis}option{color:#17150f;background:#fff}
 #list{display:grid;gap:1px;background:#1f1c16;color:#fff;padding:12px;border-radius:18px;align-self:start}
-#list h3{font-size:17px;padding:4px 12px;grid-column:1/-1}#list button{display:grid;grid-template-columns:1fr auto;align-content:center;text-align:left;gap:0 8px;padding:6px 12px;border:0}#list button:hover:enabled{background:#ffffff1c}
+#list h3{font-size:17px;padding:4px 12px;grid-column:1/-1}#list button{display:grid;grid-template-columns:1fr auto;align-content:center;text-align:left;gap:0 8px;padding:6px 12px;border:0}#list button:hover:enabled:not([aria-pressed=true]){background:#ffffff1c}
 #list button[aria-pressed=true]{background:var(--yel);color:var(--on)}
 #list i{font-style:normal;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.case{border-radius:22px 22px 30px 30px;padding:12px 10px 16px}.case::before,.case::after{display:none}.lcd{padding:6px 10px 4px;border-width:5px}#cue{font-size:20px}}
@@ -163,18 +163,24 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 
 <section id="yawroll" hidden>
   <style>
-  #yr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 30px;margin-top:10px}@media(max-width:700px){#yr{grid-template-columns:minmax(0,1fr)}}
-  #yr svg{width:100%;display:block;background:var(--yel);border-radius:10px;margin-bottom:12px}#yr p{margin:.35em 0 .7em}#yr .two{font-weight:600}
+  #yr,#ya{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 30px;margin-top:10px}@media(max-width:700px){#yr,#ya{grid-template-columns:minmax(0,1fr)}}
+  #yr svg,#ya svg{width:100%;display:block;background:var(--yel);border-radius:10px;margin-bottom:12px}#yr p,#ya p{margin:.35em 0 .7em}#yr .two,#ya .two{font-weight:600}
   .yo{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:18px 0}.yo label{font-weight:600;display:flex;gap:10px;align-items:center}
   </style>
   <div class="band">
+    <h2>One hand at a time</h2>
+    <p>Turn the quad with one stick and stop it on the mark. The stick sets how fast it turns, so the stop comes from centring the stick at the right moment.</p>
+    <div class="yo"><button class="go" data-yr="focus" style="background:var(--yel);color:var(--on);border-color:var(--on)"></button></div>
+    <div id="ya"></div>
+  </div>
+  <div class="band" style="background:var(--soft)">
     <h2>Coordinated yaw spins and rolls</h2>
     <p>Your camera tilts up, but the quad turns around its own flat body. One stick alone swings your view. Add the right amount of the other stick and the view stays clean.</p>
     <div class="yo"><label>Your camera angle <select class="cam"></select></label><button class="go" data-yr="all" style="background:var(--yel);color:var(--on);border-color:var(--on)"></button></div>
     <p id="yrp"></p>
     <div id="yr"></div>
   </div>
-  <div class="band" style="background:var(--soft)">
+  <div class="band">
     <h2>When this mix fits</h2>
     <p>It fits when your view is level, as in forward flight. In a flat hover, a yaw spin needs no roll.</p>
     <p>The amounts assume your yaw and roll rates are the same. If your yaw rate is lower, push yaw further.</p>
@@ -407,7 +413,7 @@ trace:{n:'Slow trace',a:'Follow a moving ring',cue:'Look at the small dots ahead
   rec(o,s){if(o.on){e+=gap(o.tg[0],s);c++}},data(){return{lag:this.q&&Math.abs(this.q.lag),gap:c?e/c*100:null}},note(){this.q=track(Object.values(segs));return`Average gap ${(c?e/c*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}},
 clean:{n:'Clean axis',a:'Move one axis, keep the other at zero',cue:'Slide along the lane without touching its walls.',
  good:'A straight line. The thumb pushes forward, the index pulls back, and both pads stay on.',
- mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),c=lerp(.16,.045,u),per=lerp(6,2.6,u),o=shuf(['lx','ly','rx','ry'].filter(k=>k[0]===lead(k[0])),r),E={};let e=0,n=0;
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),c=lerp(.16,.045,u),per=lerp(6,2.6,u),o=cur?.axis?[axOf(cur.axis)]:shuf(['lx','ly','rx','ry'].filter(k=>k[0]===lead(k[0])),r),E={};let e=0,n=0;
   return{at(t){const j=Math.floor(t/7.5),k=o[j%o.length],v=Math.sin(TAU*(t%7.5)/per)*A();return{tg:[{s:k[0],x:k[1]==='x'?v:0,y:k[1]==='y'?v:0,ax:k[1],r:rad,c}],on:t%7.5>1.2,label:M()[k]+' only'}},
   rec(q,s){if(q.on){const g=q.tg[0];const v=Math.abs(s[g.s+(g.ax==='x'?'y':'x')]),z=E[g.s+g.ax]??=[0,0];e+=v;n++;z[0]+=v;z[1]++}},data:()=>({leak:n?e/n*100:null}),note:()=>`Leak into the other axis: ${(n?e/n*100:0).toFixed(1)}% on average`,
   tip(){const w=Object.entries(E).map(([k,q])=>[k,q[0]/q[1]*100]).sort((a,b)=>b[1]-a[1])[0];if(!w)return'';const[k,v]=w,into=M()[k[0]+(k[1]==='x'?'y':'x')].toLowerCase(),nm=M()[k].toLowerCase();return v<2.5?'Very little leak on any axis. Raise the speed.':`Worst leak: ${nm} moves spill ${v.toFixed(0)}% into ${into}. ${k[1]==='y'?'Push the thumb and pull the index in one straight line.':'Slide thumb and index sideways as one piece.'}`}}}},
@@ -526,6 +532,28 @@ D.coord={n:'Yaw and roll',a:'Both sticks for one clean turn',cue:'Both sticks le
   tip(){const R=['spin','roll'].filter(k=>E[k][2]>30);if(one()||!R.length)return trackTip(this.q);const k=R.sort((a,b)=>E[b][1]/E[b][2]-E[a][1]/E[a][2])[0],c=E[k],off=c[0]/c[2],got=c[3]/c[2],[nm,ax]=k==='spin'?['yaw spins','roll']:['rolls','yaw'];
    if(got<-.05)return k==='spin'?'On yaw spins your roll stick went the wrong way. Push both sticks the same way.':'On rolls your yaw stick went the wrong way. Push it opposite to the roll.';
    if(Math.abs(off)>.07)return`On ${nm} you gave too ${off<0?'little':'much'} ${ax}: ${Math.round(got*100)}% where about ${Math.round((got-off)*100)}% fits. ${off<0?'Push it further out.':'Ease it off a little.'}`;return trackTip(this.q)}}}};
+/* ---------- one stick, one turn, stop dead. The stick sets how fast the quad turns, as in acro: centre it and the turn stops. ---------- */
+const TURN={90:'quarter turn',180:'half turn',360:'full turn',720:'two turns'};
+const stopper=(ax,n,cue,good)=>({n,a:cue,cue,good,solo:1,mk(L,r){const u=(L-1)/9,tol=lerp(24,9,u),lane=lerp(.22,.09,u),roll=ax==='Roll',G={right:[0,0],left:[0,0]};
+  let ang=0,rate=0,goal=0,from=0,dir=1,amt=0,lim=0,age=0,over=0,still=0,ref=HOV,out=0,all=0,done=0,sum=0,past=0,miss=0,swung=0,overs=0,secs=0,leak=0,ln=0;
+  const top=()=>lerp(260,700,u)*spd(),next=()=>{const flipped=roll&&Math.abs(goal%360)===180;from=goal;dir=r()<.5?-1:1;amt=flipped?180:roll?[180,360,360,L>4?720:360][Math.floor(r()*4)]:[90,180,180,360][Math.floor(r()*4)];goal+=dir*amt;age=over=still=out=all=0;lim=amt/(top()*.35)+lerp(3,1.8,u)/spd()};next();
+  const end=q=>{const g=G[dir>0?'right':'left'];done++;sum+=q;g[0]+=q;g[1]++;if(q){secs+=age;overs+=over;if(over>tol)past++}else{miss++;if(over>tol)swung++;const b=roll?180:90;goal=Math.round(ang/b)*b}next()};
+  return{step(dt,t,s){const k=axOf(ax),o=k[0]+'y',thr=o===axOf('Throttle'),x=s[k],y=s[o];age+=dt;rate+=(Math.sign(x)*turn(Math.abs(x))*top()-rate)*Math.min(1,dt/.03);ang+=rate*dt;
+    const left=(goal-ang)*dir;over=Math.max(over,-left);if(Math.abs(rate)<30)ref=y;else{const e=Math.abs(y-(thr?ref:0));all+=dt;if(e>lane)out+=dt;leak+=e*dt;ln+=dt}
+    const ok=Math.abs(left)<tol;still=ok&&Math.abs(rate)<25?still+dt:0;
+    if(still>.25){pops.push({s:k[0],x:0,y:0,r:.5,t:performance.now()});end((over>tol?Math.max(.25,.6-(over-tol)/120):1)*(1-.5*(all?out/all:0)))}else if(age>lim)end(0);
+    const l2=(goal-ang)*dir,v=Math.min(top()*.8,Math.max(0,Math.abs(l2)-1)*7),d=dir>0?'right':'left';
+    return{tg:[],ok,on:true,dial:{s:k[0],ang,from,goal,dir,tol,roll,lane,mid:thr?ref:0,ok},fly:{[k]:Math.sign(l2)*dir*unturn(Math.min(1,v/top()))},label:`${ax} ${d}, ${TURN[amt]}`,sub:roll?Math.abs(goal%360)===180?'stop upside down.':'stop level.':'stop on the mark.'}},
+  score:()=>done?sum/done*100:0,data(){const h=done-miss;return{over:h?overs/h:null,turn:h?secs/h:null,leak:ln?leak/ln*100:null}},
+  note(){const h=done-miss;return`Clean stops: ${h-past} of ${done}${h?`, ${Math.round(overs/h)}° past the mark on average`:''}`},
+  tip(){if(!done)return'';const h=done-miss,other=M()[axOf(ax)[0]+'y'].toLowerCase(),me=ax.toLowerCase(),lk=ln?leak/ln*100:0,av=k=>G[k][1]?G[k][0]/G[k][1]*100:null,a=av('right'),b=av('left');
+   if(miss>done*.3)return swung>miss/2?`You swung back and forth past the mark until time ran out on ${miss} of ${done} turns. Use a smaller push, and centre ${me} sooner.`:`${miss} of ${done} turns ran out of time. Push ${me} further at the start, then let it come back to centre.`;
+   if(past>=done*.3)return`You went past the mark on ${past} of ${done} turns. Start easing ${me} back to centre sooner.`;
+   if(lk>lane*70)return`Your ${me} pushes spill ${lk.toFixed(0)}% into ${other}. Slide thumb and index sideways as one piece.`;
+   if(a!=null&&b!=null&&Math.abs(a-b)>12)return`Turns to the ${a<b?'right':'left'} are weaker, ${Math.round(Math.min(a,b))}% against ${Math.round(Math.max(a,b))}%. Give that side extra care next round.`;
+   return'Clean stops both ways. Try 10% more speed.'}}}});
+D.rollstop=stopper('Roll','Roll stops','Push roll, then centre the stick so the quad stops on the mark.','One push, then back to centre just before the mark. Pitch stays at zero.');
+D.yawstop=stopper('Yaw','Yaw stops','Push yaw, then centre the stick so the nose stops on the mark.','One push, then back to centre just before the mark. Throttle stays still.');
 const IDS_=Object.keys(D);
 /* ---------- warm-up moves: a ring leads both sticks round a drawn path, nothing is scored ---------- */
 const line=P=>{const d=P.slice(1).map((p,i)=>hyp(p[0]-P[i][0],p[1]-P[i][1])),all=d.reduce((a,x)=>a+x,0);return z=>{let q=z*all,i=0;while(i<d.length-1&&q>d[i])q-=d[i++];const w=ease(clamp(q/d[i],0,1));return[lerp(P[i][0],P[i+1][0],w),lerp(P[i][1],P[i+1][1],w)]}};
@@ -589,7 +617,7 @@ function drive(o,dt){const th=axOf('Throttle'),want={lx:0,ly:0,rx:0,ry:0};want[t
   for(const k in out)out[k]=clamp(out[k],-1,1);return out}
 
 /* ---------- both sticks live: a resting stick gets its own slow dashed ring, worth 30% ---------- */
-const ALONE={coord:1,split:1,shape:1,tiny:1,mem:1,quad:1}; // these already use both hands, or need all your attention
+const ALONE={rollstop:1,yawstop:1,coord:1,split:1,shape:1,tiny:1,mem:1,quad:1}; // these already use both hands, or need all your attention
 const both=()=>ALONE[sel]?false:cur?!cur.check&&(cur.both===undefined?!!S.both:!!cur.both):!!S.both;
 function frame(o,z){if(!both())return o;const u=(run.L-1)/9,a=lerp(.05,.24,u),th=axOf('Throttle'),busy=new Set(o.tg.map(g=>g.s));if(o.alt)busy.add(th[0]);
   return{...o,tg:[...o.tg,...['l','r'].filter(h=>!busy.has(h)).map(h=>({s:h,x:a*Math.sin(z*.55+1),y:(h+'y'===th?HOV:0)+a*Math.sin(z*.8),r:lerp(.3,.17,u),soft:1}))]}}
@@ -619,11 +647,11 @@ function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=ru
     streak+=LEN(cur);if(streak>=300&&qi<Q.length-1){streak=0;left=30;brk='Longer break: let go of the sticks.'}
     for(const[q,w]of[[1200,'20 minutes of stick time today. Take a couple of minutes off.'],[2400,'About 40 minutes of stick time today. That is a sensible place to stop.']])if(was<q&&m>=q)brk=w;
     const num={};if(!cur.warm)for(const[k,v]of Object.entries(run.data?.()||{}))if(Number.isFinite(v))num[k]=+v.toFixed(2);
-    S.hist.push({t:Date.now(),d:sel,p,l:L,s:cur.check?100:S.speed,n:LEN(cur),...(cur.check?{k:'c'}:cur.blind?{k:'b'}:cur.warm?{k:'w'}:{}),...(one()?{o:1}:{}),m:num});S.hist=S.hist.slice(-KEEP);
+    S.hist.push({t:Date.now(),d:sel,p,l:L,s:cur.check?100:S.speed,n:LEN(cur),...(cur.check?{k:'c'}:cur.blind?{k:'b'}:cur.warm?{k:'w'}:{}),...(one()&&!D[sel].solo?{o:1}:{}),m:num});S.hist=S.hist.slice(-KEEP);
     rounds.push({p,L});const same=rounds.filter(x=>x.L===L);if(!session&&!brk&&same.length>3&&Math.max(...same.slice(-2).map(x=>x.p))<=Math.max(...same.map(x=>x.p))-15)brk='Your scores are sliding. This is a good place to stop.';save()}
   scores.push(p);msg={p,note,lvl,tip,brk};if(qi===Q.length-1&&!session)left=0;paint()}
 function finish(){const s=session,ok=s&&used&&s.n>=8;if(ok){S.log.push({v:3,id:s.id,w:s.w,c:s.c,n:s.n});save()}
-  const d=S.log.length;mode='done';msg={...msg,end:s?(ok?`Session ${d} saved. Now fly it: ${WEEKS[s.w-1].f.replace('Fly after: ','')}`:'Session over. Only full planned sessions on a set-up radio are saved.'):(cur?.warm?'Warmed up. Go fly.':scores.length>1?`${scores.length} rounds of ${D[sel].n} done: ${scores.map(x=>x+'%').join(', ')}.`:'Round done.')+(used?'':' Mouse and touch rounds are for trying things out and are not saved.')};
+  const d=S.log.length;mode='done';msg={...msg,end:s?(ok?`Session ${d} saved. Now fly it: ${WEEKS[s.w-1].f.replace('Fly after: ','')}`:'Session over. Only full planned sessions on a set-up radio are saved.'):(cur?.warm?'Warmed up. Go fly.':scores.length>1?`${scores.length} rounds${new Set(Q.map(x=>x.id)).size>1?'':' of '+D[sel].n} done: ${scores.map(x=>x+'%').join(', ')}.`:'Round done.')+(used?'':' Mouse and touch rounds are for trying things out and are not saved.')};
   if(cur?.warm){msg.warm=1;sel=back}session=null;run=null;cur=null;Q=[];refresh()}
 function stopAll(){if(session&&session.n>=8)finish();else live();refresh()}
 
@@ -667,7 +695,14 @@ function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,
     circ(x,y,q.r*kz);g2.fillStyle=i?'#f7c600':'#f7c60030';g2.fill();g2.strokeStyle='#f7c600';g2.lineWidth=i?4:2.5;g2.stroke()}
   for(const q of pops){const a=(performance.now()-q.t)/180;if(a>1)continue;const[x,y]=px(q.s,q.x,q.y);g2.globalAlpha=1-a;circ(x,y,q.r*kz*(1+a*.9));g2.strokeStyle='#f7c600';g2.lineWidth=4*(1-a)+1;g2.stroke();g2.globalAlpha=1}
   for(const q of out?.craft||[]){const[x,y]=px(q.s,q.tx,q.ty);circ(x,y,q.r*k);g2.fillStyle=q.hit?'#f7c600':'#f7c60030';g2.fill();g2.strokeStyle='#f7c600';g2.lineWidth=q.hit?4:2.5;g2.stroke()}
-  const act=new Set((out?.tg||[]).map(q=>q.s));if(out?.alt)act.add(axOf('Throttle')[0]);
+  if(out?.dial){const q=out.dial,[c,d]=cen(q.s),R=sz*.437,A=v=>v*Math.PI/180-Math.PI/2,arc=(a,b)=>{g2.beginPath();g2.arc(c,d,R,Math.min(a,b),Math.max(a,b));g2.stroke()},yy=d-q.mid*k,b=q.lane*k,far=q.dir*Math.min(359.9,Math.abs(q.goal-q.from));
+    g2.fillStyle='#f7c60018';g2.strokeStyle='#f7c60088';g2.lineWidth=1.5;g2.beginPath();g2.rect(c-k*.98,yy-b,k*1.96,b*2);g2.fill();g2.stroke();
+    g2.lineCap='butt';g2.lineWidth=sz*.03;g2.strokeStyle='#f7c60045';arc(A(q.goal-far),A(q.goal));g2.lineWidth=sz*.05;g2.strokeStyle=q.ok?'#f7c600':'#f7c600b0';arc(A(q.goal-q.tol),A(q.goal+q.tol));
+    g2.save();g2.translate(c,d);g2.rotate(q.ang*Math.PI/180);const z=sz*.27;g2.strokeStyle='#6d6756';g2.lineWidth=sz*.02;g2.lineCap='round';g2.beginPath();
+    if(q.roll){g2.moveTo(-z,0);g2.lineTo(z,0);for(const e of[-1,1]){g2.moveTo(e*z,0);g2.lineTo(e*z,-z*.18);g2.moveTo(e*z-z*.3,-z*.18);g2.lineTo(e*z+z*.3,-z*.18)}g2.moveTo(-z*.2,0);g2.lineTo(-z*.12,-z*.28);g2.lineTo(z*.12,-z*.28);g2.lineTo(z*.2,0)}
+    else{for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]]){g2.moveTo(0,0);g2.lineTo(i*z*.7,j*z*.7);g2.moveTo(i*z*.7+z*.26,j*z*.7);g2.arc(i*z*.7,j*z*.7,z*.26,0,TAU)}}g2.stroke();
+    g2.fillStyle='#fff';g2.beginPath();g2.moveTo(0,-R-sz*.022);g2.lineTo(-sz*.024,-R+sz*.036);g2.lineTo(sz*.024,-R+sz*.036);g2.fill();g2.restore()}
+  const act=new Set((out?.tg||[]).map(q=>q.s));if(out?.dial)act.add(out.dial.s);if(out?.alt)act.add(axOf('Throttle')[0]);
   for(const h of['l','r']){if(out?.cover===h||(hide&&out?.tg.some(q=>q.s===h&&!q.soft))){const[c,d]=cen(h);g2.fillStyle='#fff';g2.font=font(14);g2.textAlign='center';g2.fillText('Stick hidden',c,sz-14);continue}
     if(trail.length>2&&act.has(h)){g2.strokeStyle='#ffffff66';g2.lineWidth=2;g2.beginPath();trail.forEach((p,i)=>{const[x,y]=px(h,p[h+'x'],p[h+'y']);i?g2.lineTo(x,y):g2.moveTo(x,y)});g2.stroke()}
     const[c,d]=cen(h),[x,y]=px(h,s[h+'x'],s[h+'y']),r=sz*.036;g2.globalAlpha=run&&!act.has(h)?out?.craft?.3:.4:1;
@@ -699,7 +734,7 @@ function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
   $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':(run||mode==='live'||mode==='done')&&!d.wm?`, level ${cur?.check?4:lev(sel)}`:'');
   for(const i of['sess','one'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
   $('set').hidden=!S.opt;$('shide').textContent=S.opt?'Close settings':'Settings';$('shide').setAttribute('aria-expanded',!!S.opt);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);
-  $('ssum').textContent=S.opt||cur?.check?'':[S.reach!==DEF.reach&&sel!=='float'&&`distance ${S.reach}%`,S.speed!==DEF.speed&&`speed ${S.speed}%`,sel==='hop'&&S.size!==DEF.size&&`ring size ${S.size}%`,S.len!==DEF.len&&`${clock(S.len)} rounds`,!S.both&&!d.wm&&'one stick'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase());{const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','speed','len','size'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('mvw').hidden=$('cmw').hidden=busy||sel!=='coord';$('move').value=S.move;document.querySelectorAll('.cam').forEach(e=>e.value=S.cam);$('trick').value=S.trick;$('rset').hidden=$('sreset').hidden=busy;$('ft').hidden=!pad;document.querySelector('#radio [data-setup]').hidden=busy||!pad||!!S.cal[pad.id];
+  $('ssum').textContent=S.opt||cur?.check?'':[S.reach!==DEF.reach&&sel!=='float'&&!d.solo&&`distance ${S.reach}%`,S.speed!==DEF.speed&&`speed ${S.speed}%`,sel==='hop'&&S.size!==DEF.size&&`ring size ${S.size}%`,S.len!==DEF.len&&`${clock(S.len)} rounds`,!S.both&&!d.wm&&!d.solo&&'one stick'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase());{const fix=!!cur?.check;$('reachw').hidden=sel==='float'||!!d.solo;$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','speed','len','size'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm||!!d.solo;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!d.solo||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('mvw').hidden=$('cmw').hidden=busy||sel!=='coord';$('move').value=S.move;document.querySelectorAll('.cam').forEach(e=>e.value=S.cam);$('trick').value=S.trick;$('rset').hidden=$('sreset').hidden=busy;$('ft').hidden=!pad;document.querySelector('#radio [data-setup]').hidden=busy||!pad||!!S.cal[pad.id];
   $('list').innerHTML='<h3>Drills and your level</h3>'+IDS.map(i=>`<button data-d="${i}" aria-label="${D[i].n}, level ${lev(i)}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>${lev(i)}</i></button>`).join('');}
 const lk=(u,t)=>`<a href="${u}">${t}</a>`;
 
@@ -751,6 +786,7 @@ const tests=()=>S.log.filter(l=>l.v===3); // older tests showed the live score a
 const METRIC={ // name, unit, decimals, what is better
  lag:['Timing error','ms',0,'Lower is better. How far behind or ahead of the ring you ran.'],gap:['Average gap','% of full stick',1,'Lower is better. How far your stick was from the ring.'],
  sec:['Time per ring','s',2,'Lower is better.'],out:['Time to reach the ring','s',2,'Lower is better.'],bits:['Speed and accuracy together','bits per second',1,'Higher is better.'],line:['Off the line','% of full stick',1,'Lower is better. How much your flicks curve.'],
+ over:['Past the mark','degrees',0,'Lower is better. How far you turned too far before stopping.'],turn:['Time per turn','s',2,'Lower is better.'],
  mix:['Second stick mix','% of full stick',1,'Lower is better. How far the second stick was from the amount your camera angle needs.'],
  leak:['Leak into the other axis','% of full stick',1,'Lower is better.'],miss:['Stick memory miss','% of full stick',1,'Lower is better. How far off you were with everything hidden.'],best:['Longest float','s',1,'Higher is better.'],
  off:['Off centre','% of full stick',1,'Lower is better. How far from the middle of the ring you parked.'],dr:['Slow drift','% of full stick',1,'Lower is better.'],sh:['Fast shake','% of full stick',2,'Lower is better. It often rises when your hands are tired or cold.']};
@@ -837,7 +873,13 @@ const YR=[
  ['roll','Roll: sticks go opposite ways','To roll right, push roll right and yaw left. The spot you aim at stays in the middle.','Start rolls'],
  ['blend','Slow blend','Ease both sticks out and back without a stop. The two amounts change all the way, so keep them matched.','Start slow blend'],
  ['mix','Mixed','Spins and rolls, left and right, in random order. This is the real test: each one needs a different second stick.','Start mixed']];
-function yawroll(){const m=M(),pos=(k,v)=>{const[a,b]=mix(v),sp=k!=='roll',V={Throttle:HOV,Pitch:0,Yaw:sp?a:-b,Roll:sp?b:a};return['l','r'].map(h=>[V[m[h+'x']],V[m[h+'y']]])},P=(h,p)=>[(h?250:90)+p[0]*56,80-p[1]*56],c=S.cam,full=mix(amp()),pc=v=>Math.round(v*100)+'%';
+const FOCUS=()=>[{id:'clean',axis:'Roll',both:0},{id:'clean',axis:'Yaw',both:0},{id:'rollstop'},{id:'yawstop'},{id:'rollstop'},{id:'yawstop'},{id:'coord',move:'mix'}];
+function oneHand(){const hand=a=>axOf(a)[0]==='l'?'Left hand':'Right hand',other=a=>M()[axOf(a)[0]+'y'].toLowerCase(),
+  pic=q=>`<rect x="20" y="10" width="140" height="140" rx="12" fill="#1f1c16"/><rect x="32" y="66" width="116" height="28" fill="#f7c60022" stroke="#f7c600" stroke-width="1.5"/><path d="M90 80h42" stroke="#f7c600" stroke-width="6"/><circle cx="134" cy="80" r="10" fill="#f7c600"/><circle cx="90" cy="80" r="4" fill="#a39d8a"/><text x="90" y="140" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${q?'Roll':'Yaw'} stick</text>
+   <rect x="180" y="10" width="140" height="140" rx="12" fill="#1f1c16"/><circle cx="250" cy="80" r="58" fill="none" stroke="#f7c600" stroke-opacity=".3" stroke-width="6"/><path d="M230 25.6A58 58 0 0 1 270 25.6" fill="none" stroke="#f7c600" stroke-width="10"/><g transform="rotate(-50 250 80)"><path d="${q?'M212 80h76M212 80v-8M288 80v-8M200 72h24M276 72h24M242 80l3-11h10l3 11':'M226 56l48 48M274 56l-48 48'}" fill="none" stroke="#cfcabb" stroke-width="5" stroke-linecap="round"/>${q?'':[[226,56],[274,56],[226,104],[274,104]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="10" fill="#1f1c16" stroke="#cfcabb" stroke-width="4"/>`).join('')}<path d="M250 15l-6 14h12z" fill="#fff"/></g>`;
+  $('ya').innerHTML=[['Roll','rollstop','rolls','Half, full and double rolls, both ways. Stop level or upside down without going past.','Start roll stops'],['Yaw','yawstop','yaw','Quarter, half and full turns, both ways. Stop the nose on the mark.','Start yaw stops']].map(([a,id,t,p,b])=>`<div><svg viewBox="0 0 340 160" aria-hidden="true">${pic(a==='Roll')}</svg><h3>${hand(a)}: ${t}</h3><p>${p} Keep ${other(a)} still while you do it.</p><p class="two">Level ${lev(id)}</p><button data-yr="${id}">${b}</button></div>`).join('');
+  document.querySelector('[data-yr=focus]').textContent=`Practise both hands, about ${mins(FOCUS())} minutes`}
+function yawroll(){oneHand();const m=M(),pos=(k,v)=>{const[a,b]=mix(v),sp=k!=='roll',V={Throttle:HOV,Pitch:0,Yaw:sp?a:-b,Roll:sp?b:a};return['l','r'].map(h=>[V[m[h+'x']],V[m[h+'y']]])},P=(h,p)=>[(h?250:90)+p[0]*56,80-p[1]*56],c=S.cam,full=mix(amp()),pc=v=>Math.round(v*100)+'%';
   const art=k=>[0,1].map(h=>{const o=P(h,rest(h?'r':'l').y?[0,HOV]:[0,0]),line=(q,f)=>{const pts=Array.from({length:21},(_,i)=>P(h,pos(q,amp()*i/20)[h]).map(v=>v.toFixed(1)).join(' ')),e=P(h,pos(q,amp())[h]);return`<path d="M${pts.join('L')}" stroke="${f}" stroke-width="5" stroke-linecap="round" fill="none"/><circle r="10" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" fill="${f}"/>`};
     return`<rect x="${h?180:20}" y="10" width="140" height="140" rx="12" fill="#1f1c16"/><path d="M${h?194:34} 80h112M${h?250:90} 24v100" stroke="#5a5443"/>${k==='mix'?line('spin','#f7c600')+line('roll','#fff'):line(k,'#f7c600')}<circle r="4" cx="${o[0]}" cy="${o[1]}" fill="#a39d8a"/>${k==='blend'?[.35,.68].map(z=>{const e=P(h,pos(k,amp()*z)[h]);return`<circle r="6" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" fill="#f7c600"/>`}).join(''):''}<text x="${h?250:90}" y="140" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${m[(h?'r':'l')+'x']}</text>`}).join('');
   const amt={spin:`Rings sit at yaw ${pc(full[0])}, roll ${pc(full[1])}.`,roll:`Rings sit at roll ${pc(full[0])}, yaw ${pc(full[1])}.`,blend:'',mix:'Yellow is a spin to the right. White is a roll to the right.'};
@@ -869,7 +911,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.d){sel=b.dataset.d;preview()}
   else if(b.dataset.w){S.wk=+b.dataset.w;save();refresh()}
   else if('warm'in b.dataset){location.hash='train';route();if(!D[sel].wm)back=sel;begin(warmup(b.dataset.warm),false)}
-  else if(b.dataset.yr){const k=b.dataset.yr;location.hash='train';route();sel='coord';if(k!=='all'){S.move=k;save();solo(ROUNDS)}else begin(['spin','roll','blend','mix'].map(move=>({id:'coord',move})),false)}
+  else if(b.dataset.yr){const k=b.dataset.yr;location.hash='train';route();if(k==='focus'){begin(FOCUS(),false);return}if(D[k]){sel=k;solo(ROUNDS);return}sel='coord';if(k!=='all'){S.move=k;save();solo(ROUNDS)}else begin(['spin','roll','blend','mix'].map(move=>({id:'coord',move})),false)}
   else if(b.id==='auto'){S.wk=0;save();refresh()}
   else if('go'in b.dataset){location.hash='train';route();begin(build(week(),S.log.length),true)}});
 $('trick').replaceChildren(new Option('Mixed, by level','mix'),new Option('Linked run of three','run'),...SHAPES.map(q=>new Option(q[0],q[0])));$('trick').value=S.trick;

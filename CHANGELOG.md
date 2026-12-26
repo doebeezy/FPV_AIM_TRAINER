@@ -4,6 +4,14 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 28: roll and yaw practice, one hand at a time
+- Added a Roll stops drill. Turn the quad with the roll stick, stop it on the mark and keep pitch still.
+- Added a Yaw stops drill. Turn the nose with the yaw stick, stop it on the mark and keep throttle still.
+- Added a session of about 5 minutes on the Yaw + roll page that alternates hands, then uses both together.
+- Tips say if you went past the mark, spilled into the other direction, or are weaker turning one way.
+- The Progress page graphs how far past the mark you go and how long each turn takes.
+- Fixed the picked drill's name being hard to read with the mouse over it.
+
 ## Version 27: new name
 - Renamed the app from Pinch grip trainer to FPV Aim Trainer.
 - Added a crosshair in front of the name, in the style of the one in Betaflight's on-screen display.
