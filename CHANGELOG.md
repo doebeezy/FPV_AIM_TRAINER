@@ -4,6 +4,15 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 26: home page and a simpler Train page
+- Added a home page. It shows your sticks moving live and lets you start a warm-up, your last drill or your planned session.
+- Moved the sliders, one-stick mode, No-look and radio options on the Train page behind one Settings button.
+- Next to Settings, the page shows any slider or stick setting you have changed.
+- Replaced the buttons at the ends of the sliders with plain labels.
+- The drill list now shows just the drill name and level number.
+- Previews now run at your own level and no longer show a score or timer.
+- Stick time today moved from the Train page to the home page.
+
 ## Version 25: coordinated yaw spins and rolls
 - Added a Yaw + roll page. It shows how to use both sticks so your view stays clean, matched to your camera angle.
 - Added a Yaw and roll drill with four moves: yaw spins, rolls, slow blend and mixed.

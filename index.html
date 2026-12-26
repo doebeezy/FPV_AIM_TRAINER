@@ -28,7 +28,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <style>
 header{background:#1f1c16;color:#fff;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-block:12px!important}
-header h1{font-size:24px;margin-right:auto}
+header h1{font-size:24px;margin-right:auto}header h1 a{text-decoration:none}
 nav{display:flex;flex-wrap:wrap;gap:0 4px}
 nav a{padding:10px 10px;text-decoration:none;font-weight:600}
 nav a[aria-current]{box-shadow:inset 0 -4px var(--yel)}
@@ -48,7 +48,7 @@ nav a[aria-current]{box-shadow:inset 0 -4px var(--yel)}
 .top{display:flex;flex-wrap:wrap;gap:0 18px;align-items:end;margin-bottom:4px}
 .top h2{margin-right:auto}
 #live{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
-#cue{margin:0;font-size:22px;line-height:1.12;min-height:2.3em;max-width:none}#cue.fix{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}#today{margin-left:auto}
+#cue{margin:0;font-size:22px;line-height:1.12;min-height:2.3em;max-width:none}#cue.fix{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}#shide{margin-left:auto}#ssum{font-size:15px;margin-left:auto}#ssum:not(:empty)+#shide{margin-left:0}#set{border-top:2px solid #0003;margin-top:18px;padding-top:6px}
 .stage{position:relative}
 canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 #over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#1f1c16ee;color:#fff;border-radius:14px;padding:10px;pointer-events:none}
@@ -58,28 +58,47 @@ canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 .ctl label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
 input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 #radio button{color:inherit}#radio{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:22px 0 0;font-weight:500;max-width:none}
-.srow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:14px}.case :is(input,select){color-scheme:light}
-.sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;margin-top:6px}#reachw,#sizew{grid-column:1/-1}@media(max-width:640px){.sls{grid-template-columns:minmax(0,1fr)}}.sl{margin-top:8px}.sl output{font-weight:500}.sl label{font-weight:700}.sl>div{display:flex;gap:12px;align-items:center;margin-top:4px}.sl button{flex:none}
+.case :is(input,select){color-scheme:light}
+.sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;margin-top:6px}#reachw,#sizew{grid-column:1/-1}@media(max-width:640px){.sls{grid-template-columns:minmax(0,1fr)}}.sl{margin-top:8px}.sl output{font-weight:500}.sl label{font-weight:700}.sl>div{display:flex;gap:12px;align-items:center;margin-top:4px}.sl span{flex:none;font-size:15px}
 .sl input{-webkit-appearance:none;appearance:none;flex:1 1 60px;height:44px;margin:0;background:linear-gradient(#17150f,#17150f) center/100% 8px no-repeat;cursor:pointer;touch-action:none}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #17150f}
 .sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #17150f}
 .sl input:disabled{opacity:.4;cursor:default}
-@media(max-width:560px){#reachw>div{flex-wrap:wrap}#reach{order:-1;flex-basis:100%}#reachw button{flex:1 1 40%;padding-inline:6px}}
-.pick,#trick,#side{max-width:min(100%,20em);text-overflow:ellipsis}#rw{display:flex;gap:8px;align-items:center;font-weight:600}option{color:#17150f;background:#fff}
-#list{display:grid;gap:5px;background:#1f1c16;color:#fff;padding:12px;border-radius:18px;align-self:start}
-#list button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 8px;padding:6px 12px;border-color:#ffffff30}
-#list button[aria-pressed=true]{background:var(--yel);color:var(--on);border-color:var(--yel)}
-#list i{font-style:normal;font-weight:500;font-size:14px}
+@media(max-width:560px){#reachw>div{flex-wrap:wrap}#reach{order:-1;flex-basis:100%}#reachw span:last-child{margin-left:auto}}
+.pick,#trick,#side{max-width:min(100%,20em);text-overflow:ellipsis}option{color:#17150f;background:#fff}
+#list{display:grid;gap:1px;background:#1f1c16;color:#fff;padding:12px;border-radius:18px;align-self:start}
+#list h3{font-size:17px;padding:4px 12px;grid-column:1/-1}#list button{display:grid;grid-template-columns:1fr auto;align-content:center;text-align:left;gap:0 8px;padding:6px 12px;border:0}#list button:hover:enabled{background:#ffffff1c}
+#list button[aria-pressed=true]{background:var(--yel);color:var(--on)}
+#list i{font-style:normal;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.case{border-radius:22px 22px 30px 30px;padding:12px 10px 16px}.case::before,.case::after{display:none}.lcd{padding:6px 10px 4px;border-width:5px}#cue{font-size:20px}}
 @media(max-width:860px){.rig{grid-template-columns:minmax(0,1fr)}#list{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}}
 </style>
 <header class="band">
-  <h1>Pinch grip trainer</h1>
-  <nav aria-label="Sections"><a href="#train">Train</a><a href="#warmup">Warm-up</a><a href="#yawroll">Yaw + roll</a><a href="#plan">Plan</a><a href="#hands">Hand drills</a><a href="#progress">Progress</a><a href="#science">Science</a></nav>
+  <h1><a href="#home">Pinch grip trainer</a></h1>
+  <nav aria-label="Sections"><a href="#home">Home</a><a href="#train">Train</a><a href="#warmup">Warm-up</a><a href="#yawroll">Yaw + roll</a><a href="#plan">Plan</a><a href="#hands">Hand drills</a><a href="#progress">Progress</a><a href="#science">Science</a></nav>
 </header>
 
 <main>
-<section id="train">
+<section id="home">
+  <style>
+  .hero{background:var(--yel);color:var(--on)}.hero>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 56px;align-items:center}
+  .hero h2{font-size:clamp(42px,6.4vw,82px);line-height:.95;font-stretch:75%;font-weight:800}.hero p{font-size:19px;max-width:34ch;margin:18px 0 24px}
+  .big{display:inline-block;background:var(--on);color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:14px 28px;border-radius:6px}
+  .hero svg{width:100%;display:block}.hero .cap{font-size:16px;margin:12px 0 0;max-width:none;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-height:44px}
+  .ways>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding:20px 0;border-bottom:2px solid var(--line)}.ways>div:last-child{border:0}.ways h3{font-size:26px}.ways p{margin:.2em 0 0;color:var(--dim)}
+  .ways button{min-width:11em}
+  @media(max-width:760px){.hero>div{grid-template-columns:minmax(0,1fr)}.hero p{margin:12px 0 18px}}
+  @media(max-width:480px){.ways>div{grid-template-columns:minmax(0,1fr);gap:12px}.ways button{width:100%}}
+  </style>
+  <div class="band hero"><div>
+    <div><h2>Train your fingers for freestyle</h2><p>Short stick drills for FPV pilots who pinch. Pick one and follow the rings.</p><a class="big" href="#train">Start training</a></div>
+    <div><svg id="hs" viewBox="0 0 420 200" role="img" aria-label="Your two sticks"></svg><p class="cap"><span id="hrad"></span><button data-setup hidden>Set up sticks</button></p></div>
+  </div></div>
+  <div class="band ways" id="ways"></div>
+  <div class="band" id="hprog" style="background:var(--soft)"><p style="margin:0"><span id="hpt"></span> <a href="#progress">See your graphs</a></p></div>
+</section>
+
+<section id="train" hidden>
   <div class="band bench">
     <div class="rig">
       <div>
@@ -99,19 +118,25 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
           <label id="tw">Trick <select id="trick"></select></label>
           <label id="mvw">Move <select id="move"></select></label>
           <label id="cmw">Camera angle <select class="cam"></select></label>
+          <span id="ssum"></span>
+          <button id="shide" aria-expanded="false" aria-controls="set">Settings</button>
+        </div>
+        <div id="set" hidden>
+        <div class="sls"><div class="sl" id="reachw"><label for="reach">Ring distance <output id="rv" for="reach"></output></label><div><span>Closer to centre</span><input type="range" id="reach" min="0" max="100" step="5"><span>Further from centre</span></div></div>
+        <div class="sl" id="sizew"><label for="size">Ring size <output id="zv" for="size"></output></label><div><span>Smaller</span><input type="range" id="size" min="50" max="300" step="10"><span>Bigger</span></div></div>
+        <div class="sl" id="speedw"><label for="speed">Speed <output id="sv" for="speed"></output></label><div><span>Slower</span><input type="range" id="speed" min="50" max="200" step="10"><span>Faster</span></div></div>
+        <div class="sl" id="lenw"><label for="len">Round length <output id="lv2" for="len"></output></label><div><span>Shorter</span><input type="range" id="len" min="30" max="180" step="15"><span>Longer</span></div></div></div>
+        <div class="ctl">
+          <button id="sreset">Reset sliders</button>
           <label id="bw"><input type="checkbox" id="onec">Use only one stick</label>
           <label id="sidew">Which <select id="side"><option value="l">Left stick</option><option value="r">Right stick</option><option value="turns">Take turns</option></select></label>
           <label id="spw"><input type="checkbox" id="stopc">Stop at centre each time</label>
           <label id="blw"><input type="checkbox" id="blind">No-look</label>
-          <span id="today"></span>
         </div>
-        <div class="srow"><button id="shide" aria-expanded="true" aria-controls="sls">Hide sliders</button><button id="sreset">Reset sliders</button><span id="ssum"></span></div>
-        <div class="sls" id="sls"><div class="sl" id="reachw"><label for="reach">Ring distance <output id="rv" for="reach"></output></label><div><button id="nearer">Closer to centre</button><input type="range" id="reach" min="0" max="100" step="5"><button id="farther">Further from centre</button></div></div>
-        <div class="sl" id="sizew"><label for="size">Ring size <output id="zv" for="size"></output></label><div><button id="smaller">Smaller</button><input type="range" id="size" min="50" max="300" step="10"><button id="bigger">Bigger</button></div></div>
-        <div class="sl" id="speedw"><label for="speed">Speed <output id="sv" for="speed"></output></label><div><button id="slower">Slower</button><input type="range" id="speed" min="50" max="200" step="10"><button id="faster">Faster</button></div></div>
-        <div class="sl" id="lenw"><label for="len">Round length <output id="lv2" for="len"></output></label><div><button id="shorter">Shorter</button><input type="range" id="len" min="30" max="180" step="15"><button id="longer">Longer</button></div></div></div>
+        <div class="ctl" id="rset"><label>Radio <select id="pick1" class="pick"></select></label><button id="setup">Set up sticks</button><button data-flip="Throttle" id="ft" hidden>Flip throttle</button></div>
         </div>
-        <div id="radio"><span id="rtxt"></span><label id="rw">Radio <select id="pick1" class="pick"></select></label><button id="setup">Set up sticks</button><button data-flip="Throttle" id="ft" hidden>Flip throttle</button></div>
+        </div>
+        <div id="radio"><span id="rtxt"></span><button data-setup hidden>Set up sticks</button></div>
       </div>
       <div id="list" role="group" aria-label="Drills"></div>
     </div>
@@ -282,7 +307,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved state ---------- */
 const KEY='pinch-trainer-1';
-let S={cam:30,move:'mix',hist:[],size:100,hid:0,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
+let S={opt:0,cam:30,move:'mix',hist:[],size:100,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const KEEP=800; // rounds kept for the graphs
 let doc=null,saveT,where='in this browser only';
@@ -577,7 +602,7 @@ let back='trace',tt=0,rest0=null,slid=0,sel='trace',mode='live',run=null,cur=nul
 let ac;const beep=(f,d=.07)=>{if(!S.snd)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
 const pct=()=>{const m=run?.score?run.score():tall?tin/tall*100:0;return pall>1?m*.7+pin/pall*30:m};
 const fresh=()=>{t=tt=tin=tall=pin=pall=parkT=0;parkS='';segs={};out=null;trail=[]};
-function preview(){mode='ex';run=D[sel].mk(6,seeded(11),amp);run.L=6;rest0=null;fresh();Object.assign(bot.p,{lx:0,ly:0,rx:0,ry:0});for(const k in bot.v)bot.v[k]=0;paint()}
+function preview(){mode='ex';const L=D[sel].wm?6:lev(sel);run=D[sel].mk(L,seeded(11),amp);run.L=L;rest0=null;fresh();Object.assign(bot.p,{lx:0,ly:0,rx:0,ry:0});for(const k in bot.v)bot.v[k]=0;paint()}
 function live(){if(D[sel].wm||cur?.warm)sel=back;mode='live';run=null;out=null;trail=[];Q=[];cur=null;session=null;paused=false;paint()}
 function begin(q,isSess){if(pad&&!S.cal[pad.id]){openSetup();return}
   Q=q;qi=-1;scores=[];rounds=[];streak=0;used=!!pad;session=isSess?{id:Date.now(),w:week(),c:{},n:0}:null;next()}
@@ -652,13 +677,13 @@ function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,
   const bx=W/2-mid*.28,bw=mid*.56;g2.fillStyle='#17150f22';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();
   if(out?.alt){const a=out.alt,Y=v=>sz*(.95-v*.9);g2.fillStyle='#1f1c16';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();g2.fillStyle=out.ok?'#f7c600':'#f7c60066';g2.fillRect(bx,Y(a.c+a.h),bw,Y(a.c-a.h)-Y(a.c+a.h));
     const y=Y(a.y),q=bw*.36;g2.strokeStyle=out.ok?'#17150f':'#fff';g2.lineWidth=3;g2.beginPath();g2.moveTo(W/2-q,y);g2.lineTo(W/2+q,y);g2.moveTo(W/2-q,y-5);g2.lineTo(W/2-q,y+2);g2.moveTo(W/2+q,y-5);g2.lineTo(W/2+q,y+2);g2.stroke();g2.fillStyle=g2.strokeStyle;g2.fillRect(W/2-q*.35,y-3,q*.7,7)}
-  else{const f=mode==='run'?1-t/LEN(cur):mode==='ex'?1-t/30:0;g2.fillStyle='#17150f';g2.fillRect(bx,sz*(1-f),bw,sz*f)}
+  else{const f=mode==='run'?1-t/LEN(cur):0;g2.fillStyle='#17150f';g2.fillRect(bx,sz*(1-f),bw,sz*f)}
   hud()}
 
 /* ---------- text ---------- */
 let lastTxt='',lastOver='';
 function hud(){const d=D[sel];let v='',c=d.cue;
-  if(mode==='run'||mode==='ex'){v=(run?.lap?`Lap ${out?.laps||1}  ·  `:cur?.check?'':`${Math.round(pct())}%  ·  `)+clock(Math.max(0,Math.ceil((mode==='ex'?30:LEN(cur))-t)));if(out?.label)c=out.label+(out.sub?': '+out.sub:'.')}
+  if(mode==='run'||mode==='ex'){if(mode==='run')v=(run?.lap?`Lap ${out?.laps||1}  ·  `:cur?.check?'':`${Math.round(pct())}%  ·  `)+clock(Math.max(0,Math.ceil(LEN(cur)-t)));if(out?.label)c=out.label+(out.sub?': '+out.sub:'.')}
   if(mode==='ex')c='Preview. '+(out?.label?c:d.good);
   const fix=(mode==='rest'||mode==='done')&&msg.tip;if(fix)c=(cur?.check||cur?.blind||/^(Cold|No-look|Very steady|Clean stops|Clean round|Nicely|Timing|On your \w+ hand: (Timing|Clean)|Very little)/.test(fix)?'':'Fix next: ')+fix;$('cue').classList.toggle('fix',!!fix);
   if(v+c!==lastTxt){lastTxt=v+c;$('live').textContent=v;$('cue').textContent=c}
@@ -668,13 +693,14 @@ function hud(){const d=D[sel];let v='',c=d.cue;
   else if(mode==='rest'){const n=Q[qi+1];o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span>${n?`<span>${msg.brk||'Let go of the sticks.'} Next in ${Math.ceil(left)}: ${D[n.id].n}</span>`:''}`}
   else if(mode==='done')o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span><span>${msg.end} ${msg.brk||''}</span>`;
   if(o!==lastOver){lastOver=o;$('over').hidden=!o;$('over').innerHTML=o}
-  const r=pad?(S.cal[pad.id]?`Radio ready: ${nameOf(pad.id)}`:`Found ${nameOf(pad.id)}. Set up its sticks before you start.`):S.radio&&!padErr?'The radio you picked is not showing. Plug it in and move a stick, or pick another.':padErr?'This window blocks USB radios. Use the downloaded file version in Chrome or Edge.':'No radio yet. Plug it in by USB, choose USB Joystick (HID), and push a stick to a corner. You can drag the sticks here to try it.';
-  if($('rtxt').textContent!==r){$('rtxt').textContent=r;paint()}}
+  const r=radioMsg(1);if($('rtxt').textContent!==r){$('rtxt').textContent=r;paint()}}
+const radioMsg=onTrain=>pad?(S.cal[pad.id]?`Radio ready: ${nameOf(pad.id)}`:`Found ${nameOf(pad.id)}. Set up its sticks before you start.`):S.radio&&!padErr?'The radio you picked is not showing. Plug it in and move a stick, or pick another in Settings'+(onTrain?'.':' on the Train page.'):padErr?'This window blocks USB radios. Use the downloaded file version in Chrome or Edge.':'No radio yet. Plug it in by USB, choose USB Joystick (HID), and push a stick to a corner.'+(onTrain?' You can drag the sticks here to try it.':'');
 function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
-  $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':(run||mode==='live'||mode==='done')&&!d.wm?`, level ${mode==='ex'?6:cur?.check?4:lev(sel)}`:'');
+  $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':(run||mode==='live'||mode==='done')&&!d.wm?`, level ${cur?.check?4:lev(sel)}`:'');
   for(const i of['sess','one'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
-  $('sls').hidden=!!S.hid;$('shide').textContent=S.hid?'Show sliders':'Hide sliders';$('shide').setAttribute('aria-expanded',!S.hid);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);$('ssum').textContent=S.hid&&!cur?.check?`Distance ${S.reach}%, speed ${S.speed}%${sel==='hop'?`, ring size ${S.size}%`:''}, ${clock(S.len)} rounds`:'';{const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','nearer','farther','speed','slower','faster','len','shorter','longer','size','smaller','bigger'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('mvw').hidden=$('cmw').hidden=busy||sel!=='coord';$('move').value=S.move;document.querySelectorAll('.cam').forEach(e=>e.value=S.cam);$('trick').value=S.trick;$('today').textContent=today()?`Stick time today: ${Math.max(1,Math.round(today()/60))} min`:'';$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
-  $('list').innerHTML=IDS.map(i=>`<button data-d="${i}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>Level ${lev(i)}</i></button>`).join('');}
+  $('set').hidden=!S.opt;$('shide').textContent=S.opt?'Close settings':'Settings';$('shide').setAttribute('aria-expanded',!!S.opt);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);
+  $('ssum').textContent=S.opt||cur?.check?'':[S.reach!==DEF.reach&&sel!=='float'&&`distance ${S.reach}%`,S.speed!==DEF.speed&&`speed ${S.speed}%`,sel==='hop'&&S.size!==DEF.size&&`ring size ${S.size}%`,S.len!==DEF.len&&`${clock(S.len)} rounds`,!S.both&&!d.wm&&'one stick'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase());{const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','speed','len','size'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('mvw').hidden=$('cmw').hidden=busy||sel!=='coord';$('move').value=S.move;document.querySelectorAll('.cam').forEach(e=>e.value=S.cam);$('trick').value=S.trick;$('rset').hidden=$('sreset').hidden=busy;$('ft').hidden=!pad;document.querySelector('#radio [data-setup]').hidden=busy||!pad||!!S.cal[pad.id];
+  $('list').innerHTML='<h3>Drills and your level</h3>'+IDS.map(i=>`<button data-d="${i}" aria-label="${D[i].n}, level ${lev(i)}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>${lev(i)}</i></button>`).join('');}
 const lk=(u,t)=>`<a href="${u}">${t}</a>`;
 
 
@@ -777,7 +803,7 @@ $('pdrill').replaceChildren(new Option('All drills',''),...IDS.map(i=>new Option
 function refresh(){const w=week(),n=S.log.length;
   $('ptxt').innerHTML=`${n} planned session${n===1?'':'s'} done. Highlighted week is up next. ${S.wk?'You picked this week. <button id="auto">Follow my progress</button>':''}`;
   $('weeks').innerHTML=WEEKS.map((k,i)=>{const q=build(i+1,n);return`<div class="wk" ${i+1===w?'data-on':''}><div><h3>Week ${i+1}: ${k.n}</h3><p>About ${mins(q)} minutes, ${q.length} rounds</p>${i+1===w?'<button class="go" data-go>Start planned session</button>':`<button data-w="${i+1}">Use this week</button>`}</div><div><div class="seq">${q.map(r=>`<span${r.check?' class="c"':''}>${D[r.id].n}${r.blind?', no-look':''}</span>`).join('')}</div><p>${k.t}</p><p>${k.f}</p></div></div>`}).join('');
-  if(!$('progress').hidden)prog();paint()}
+  if(!$('progress').hidden)prog();if(!$('home').hidden)home();paint()}
 
 /* ---------- stick set-up ---------- */
 const steps=()=>{const th=axOf('Throttle'),L={l:'left',r:'right'},say=k=>k===th?`Push the throttle (${L[k[0]]} stick) fully up and hold it.`:`Push the ${L[k[0]]} stick fully ${k[1]==='x'?'right':'up'} and hold it.`;
@@ -820,12 +846,26 @@ function yawroll(){const m=M(),pos=(k,v)=>{const[a,b]=mix(v),sp=k!=='roll',V={Th
   document.querySelector('[data-yr=all]').textContent=`Practise all four, about ${mins(Array(4).fill({}))} minutes`}
 document.querySelectorAll('.cam').forEach(e=>{e.replaceChildren(...[10,15,20,25,30,35,40,45,50,55,60].map(v=>new Option(v+'°',v)));e.onchange=()=>{S.cam=+e.value;save();if(!$('yawroll').hidden)yawroll();if(sel==='coord'&&(mode==='ex'||mode==='live'||mode==='done'))preview();else paint()}});
 $('move').replaceChildren(...Object.entries(MOVES).map(([k,n])=>new Option(n,k)));$('move').onchange=e=>{S.move=e.target.value;save();preview()};
-const VIEWS=['train','warmup','yawroll','plan','hands','progress','science'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'train';if(v!=='train'&&['count','run','rest'].includes(mode)){paused=true;paint()}
-  for(const i of VIEWS)$(i).hidden=i!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'||v==='plan')refresh();if(v==='plan')sim();if(v==='yawroll')yawroll()}
+/* ---------- home ---------- */
+$('hs').innerHTML=[0,1].map(h=>{const x=h?320:100;return`<rect x="${x-96}" y="4" width="192" height="192" rx="18" fill="#1f1c16"/><circle cx="${x}" cy="100" r="88" fill="#2b2820"/><circle cx="${x}" cy="100" r="38" fill="none" stroke="#17150f" stroke-width="2"/><path d="M${x-78} 100h156M${x} 22v156" stroke="#5a5443"/><path id="hl${h}" stroke="#8d8878" stroke-width="9" stroke-linecap="round"/><circle id="hc${h}" r="13" fill="#f7c600"/>`}).join('');
+function sticks(n){const p=pad?st:calm?{lx:0,ly:HOV,rx:0,ry:0}:(z=>({lx:Math.sin(z)*.75,ly:Math.sin(2*z)*.5,rx:-Math.sin(z)*.75,ry:Math.sin(2*z)*.5}))(n/1100);
+  for(const h of[0,1]){const c=h?320:100,k=h?'r':'l',x=c+p[k+'x']*74,y=100-p[k+'y']*74;$('hc'+h).setAttribute('cx',x);$('hc'+h).setAttribute('cy',y);$('hl'+h).setAttribute('d',`M${lerp(c,x,.2)} ${lerp(100,y,.2)}L${x} ${y}`)}
+  const m=pad&&S.cal[pad.id]?`${nameOf(pad.id)} is ready. Move your sticks to check.`:radioMsg();if($('hrad').textContent!==m)$('hrad').textContent=m;document.querySelector('#home [data-setup]').hidden=!pad||!!S.cal[pad.id]}
+const lastOne=()=>[...S.hist].reverse().find(x=>!x.k&&D[x.d]);
+function home(){const l=lastOne(),w=week(),q=build(w,S.log.length),R=S.hist.filter(x=>!x.k).slice(-10);
+  $('ways').replaceChildren(...[
+   ['Warm up','Easy moves for both hands. About 2 minutes.','Start warm-up',{warm:'quick'}],
+   l?[D[l.d].n,`Your last drill. Level ${lev(l.d)}, ${l.p}% last time.`,'Play it again',{again:l.d}]:[D.hop.n,'A good first drill. Flick to each ring as it pops up, for 30 seconds.','Try one round',{again:'hop'}],
+   ['Planned session',`Week ${w}: ${WEEKS[w-1].n.toLowerCase()}. About ${mins(q)} minutes.`,'Start session',{go:''}]].map(([t,p,b,d])=>{const e=el('div'),a=el('div'),c=el('button','',b);Object.assign(c.dataset,d);a.append(el('h3','',t),el('p','',p));e.append(a,c);return e}));
+  $('hprog').hidden=!R.length;$('hpt').textContent=R.length?`${Math.round(mean(R.map(x=>x.p)))}% average over your last ${R.length===1?'round':R.length+' rounds'}.${today()?` ${span(Math.max(60,today()))} of stick time today.`:''}`:''}
+const VIEWS=['home','train','warmup','yawroll','plan','hands','progress','science'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home',was=$('train').hidden;if(v!=='train'&&['count','run','rest'].includes(mode)){paused=true;paint()}
+  for(const i of VIEWS)$(i).hidden=i!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'||v==='plan')refresh();if(v==='plan')sim();if(v==='yawroll')yawroll();if(v==='home')home();if(v==='train'&&was&&mode==='live'&&!calm)preview()}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.flip)flip(b.dataset.flip);
+  else if('setup'in b.dataset)openSetup();
+  else if(b.dataset.again){const l=lastOne();location.hash='train';route();sel=b.dataset.again;solo(l?ROUNDS:1)}
   else if(b.dataset.d){sel=b.dataset.d;preview()}
   else if(b.dataset.w){S.wk=+b.dataset.w;save();refresh()}
   else if('warm'in b.dataset){location.hash='train';route();if(!D[sel].wm)back=sel;begin(warmup(b.dataset.warm),false)}
@@ -840,13 +880,12 @@ $('side').onchange=e=>{S.side=e.target.value;save();preview()};
 const solo=n=>begin(Array.from({length:n},()=>({id:sel,blind:$('blind').checked&&(sel==='hold'||sel==='shape')})),false);
 $('sess').onclick=()=>solo(ROUNDS);$('one').onclick=()=>solo(1);
 const setReach=v=>{S.reach=clamp(v,0,100);slid=1.6;save();if(mode==='live'||mode==='done')preview();else paint()};
-$('reach').oninput=$('reach').onchange=e=>setReach(+e.target.value);$('shide').onclick=()=>{S.hid=S.hid?0:1;save();paint()};
+$('reach').oninput=$('reach').onchange=e=>setReach(+e.target.value);$('shide').onclick=()=>{S.opt=S.opt?0:1;save();paint()};
 $('sreset').onclick=()=>{Object.assign(S,DEF);slid=1.6;save();if(mode==='live'||mode==='done')preview();else paint()};
-const setSize=v=>{S.size=clamp(v,50,300);save();if(mode==='live'||mode==='done')preview();else paint()};$('size').oninput=$('size').onchange=e=>setSize(+e.target.value);$('smaller').onclick=()=>setSize(S.size-20);$('bigger').onclick=()=>setSize(S.size+20);
-const setLen=v=>{S.len=clamp(v,30,180);save();paint()};$('len').oninput=$('len').onchange=e=>setLen(+e.target.value);$('shorter').onclick=()=>setLen(S.len-15);$('longer').onclick=()=>setLen(S.len+15);
+const setSize=v=>{S.size=clamp(v,50,300);save();if(mode==='live'||mode==='done')preview();else paint()};$('size').oninput=$('size').onchange=e=>setSize(+e.target.value);
+const setLen=v=>{S.len=clamp(v,30,180);save();paint()};$('len').oninput=$('len').onchange=e=>setLen(+e.target.value);
 const setSpeed=v=>{S.speed=clamp(v,50,200);save();if(mode==='live'||mode==='done')preview();else paint()};
-$('speed').oninput=$('speed').onchange=e=>setSpeed(+e.target.value);$('slower').onclick=()=>setSpeed(S.speed-10);$('faster').onclick=()=>setSpeed(S.speed+10);
-$('nearer').onclick=()=>setReach(S.reach-15);$('farther').onclick=()=>setReach(S.reach+15);
+$('speed').oninput=$('speed').onchange=e=>setSpeed(+e.target.value);
 
 $('pause').onclick=()=>{paused=!paused;paint()};$('skip').onclick=()=>{left=0};$('stop').onclick=stopAll;
 let armed=0;$('wipe').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{armed=0;e.target.textContent='Erase my progress'},4000);return}S.log=[];S.hist=[];S.lv={};S.sim={};S.wk=0;save();refresh()};
@@ -856,9 +895,9 @@ const at=e=>{const r=cv.getBoundingClientRect(),p=ptr[e.pointerId],c=cen(p.s),k=
 cv.addEventListener('pointerdown',e=>{if(pad)return;if(mode==='ex'||mode==='done')live();const r=cv.getBoundingClientRect();ptr[e.pointerId]={s:e.clientX-r.left<W/2?'l':'r'};try{cv.setPointerCapture(e.pointerId)}catch{}at(e)});
 cv.addEventListener('pointermove',e=>{if(ptr[e.pointerId])at(e)});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>delete ptr[e.pointerId]);
 
-let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1e3||0);prev=n;tick(dt);dstep(dt);if(!$('train').hidden)draw();else if(!calm&&!$('warmup').hidden)for(const c of wdots){const k=c.dataset.k,[x,y]=wpt(k,(n/1e3%WARM[k][2])/WARM[k][2],+c.dataset.h);c.setAttribute('cx',x);c.setAttribute('cy',y)}requestAnimationFrame(loop)}
+let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1e3||0);prev=n;tick(dt);dstep(dt);if(!$('train').hidden)draw();else if(!$('home').hidden)sticks(n);else if(!calm&&!$('warmup').hidden)for(const c of wdots){const k=c.dataset.k,[x,y]=wpt(k,(n/1e3%WARM[k][2])/WARM[k][2],+c.dataset.h);c.setAttribute('cx',x);c.setAttribute('cy',y)}requestAnimationFrame(loop)}
 let pw=0;const ro2=new ResizeObserver(()=>{const w=$('progress').clientWidth;if(!$('progress').hidden&&w!==pw){pw=w;prog()}});ro2.observe($('progress'));
-size();refresh();route();if(calm)live();else preview();requestAnimationFrame(loop);cloud();
+size();if(calm)live();else preview();refresh();route();requestAnimationFrame(loop);cloud();
 }
 </script>
 </body>
