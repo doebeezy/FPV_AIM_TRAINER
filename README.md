@@ -25,9 +25,7 @@ There is nothing to install. To use it offline, download `index.html` and open i
 
 ## Good to know
 
-- **Keep the quad unplugged while you train.** The drills move the throttle.
 - Progress is saved in your browser on that computer. Clearing browser data erases it.
-- The trick paths are simplified. The order of moves comes from pilot tutorials, and the timing from a simple flight model at about 800 degrees a second.
 - The Science tab links to the studies behind the drills and says how strong each one is. No study has tested this trainer.
 - Stop if you feel pain, tingling or numbness.
 
