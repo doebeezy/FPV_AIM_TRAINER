@@ -15,7 +15,7 @@ There is nothing to install. To use it offline, download `index.html` and open i
 ## What's in it
 
 - 11 drills, including quick hops, full snaps, stick memory, freestyle trick paths and a live quad that reacts to all four controls
-- Good and sloppy examples for every drill
+- A short preview of every drill
 - A tip after most rounds on what to fix next
 - A guided warm-up for both sticks
 - A four-week plan with tests that track your progress

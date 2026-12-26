@@ -4,6 +4,10 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 24: example buttons removed
+- Removed the Good example and Sloppy example buttons from the Train page.
+- Picking a drill still plays a short preview, so you can see what to do before you start.
+
 ## Version 23: drill notes removed
 - Removed the four notes under the sticks on the Train page: a good rep, the usual slip, where you fly it and why it is here.
 - Good and sloppy examples still show their tips on the radio screen. The studies are still on the Science page.
