@@ -189,20 +189,38 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 
 <section id="progress" hidden>
   <style>
+  #progress{--s1:light-dark(#2a78d6,#3987e5);--s2:light-dark(#c2410c,#d95926)}
+  .flt{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 22px}.flt label{display:flex;gap:8px;align-items:center;font-weight:600}
+  .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;border-block:3px solid var(--ink);padding:14px 0;margin-bottom:28px}
+  .kp b{display:block;font-size:clamp(28px,4.4vw,44px);font-stretch:80%;line-height:1.1}.kp span{color:var(--dim)}
+  .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 34px}.pg .w{grid-column:1/-1}.pg .tall{grid-row:span 2}
+  .gx{position:relative}.gx p{margin:.2em 0 .5em;color:var(--dim)}.gx svg{width:100%;display:block;overflow:visible;touch-action:pan-y}
+  .gx svg:focus-visible{outline-offset:6px}
+  .key{display:flex;gap:18px;font-weight:600;margin-bottom:4px}.key i{display:inline-block;width:20px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+  .tp{position:absolute;top:0;left:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:7px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:nowrap;z-index:2}.tp b{font-size:17px;display:block}
+  .rows{display:grid;gap:8px;margin-top:12px}.rows div{display:grid;grid-template-columns:8.6em minmax(0,1fr) 4.2em;gap:12px;align-items:center}
+  .rows u{display:block;height:16px}.rows u i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}.rows span:last-child{font-variant-numeric:tabular-nums}
+  #tbl table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#tbl th,#tbl td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
   .ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:24px 0}
-  .ch b{font-size:40px;font-stretch:80%;line-height:1;display:block;margin-top:4px}
-  .ch svg{width:100%;height:170px;display:block;margin-top:8px}
-  @media(max-width:760px){.ch{grid-template-columns:minmax(0,1fr)}}
-  #lv{display:grid;gap:8px;max-width:760px;margin-top:14px}
-  #lv div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;gap:12px;align-items:center}
-  #lv u{display:block;height:16px;background:var(--soft);border-radius:3px;overflow:hidden}#lv u i{display:block;height:100%;background:var(--yel)}
+  .none{background:var(--soft);border-radius:12px;padding:34px 24px;margin-bottom:10px}.none h3{margin-bottom:6px}
+  @media(max-width:760px){.pg,.ch{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}}
   </style>
   <div class="band">
-    <h2 id="ph">Your cold test scores will show here</h2>
-    <p>Percent of time on target in the three tests that open each planned session. The tests never change, whatever level, ring distance or speed you use, so the lines compare fairly from day to day.</p>
+    <h2 id="ph">Your progress</h2>
+    <div class="flt"><label>Time <select id="prange"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label><label>Drill <select id="pdrill"></select></label></div>
+    <div id="pnone" class="none"><h3 id="pnh"></h3><p id="pnp"></p></div>
+    <div id="pmain"><div class="kp" id="kpi"></div><div class="pg" id="graphs"></div>
+      <details id="tbl"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>When</th><th>Drill</th><th>Accuracy</th><th>Level</th><th>Speed</th></tr></thead><tbody></tbody></table></div></details></div>
+  </div>
+  <div class="band" style="background:var(--soft)">
+    <h2>Cold tests: what you kept from last time</h2>
+    <p id="coldp"></p>
     <div class="ch" id="charts"></div>
-    <h2>Drill levels</h2>
-    <div id="lv"></div>
+  </div>
+  <div class="band">
+    <h2>Drill levels right now</h2>
+    <div class="rows" id="lv" style="max-width:760px"></div>
     <p id="saved" style="color:var(--dim)"></p>
     <div class="ctl"><button id="wipe">Erase my progress</button></div>
   </div>
@@ -250,8 +268,9 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved state ---------- */
 const KEY='pinch-trainer-1';
-let S={size:100,hid:0,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
+let S={hist:[],size:100,hid:0,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const KEEP=800; // rounds kept for the graphs
 let doc=null,saveT,where='in this browser only';
 function save(){S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
   if(doc){clearTimeout(saveT);saveT=setTimeout(()=>doc.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),400)}}
@@ -261,7 +280,7 @@ async function cloud(){try{if(!window.claude?.use)return;
   if(s.metadata?.fromCache)return;
   if(s.exists){const r=JSON.parse(JSON.stringify(s.data())),L=S,seen=new Set();
     const log=[...(r.log||[]),...L.log].filter(x=>!seen.has(x.id)&&seen.add(x.id)).sort((a,b)=>a.id-b.id);
-    const cal={...r.cal,...L.cal},flip={...r.flip,...L.flip};S=(r.mod||0)>(L.mod||0)?{...L,...r}:{...r,...L};S.log=log;S.cal=cal;S.flip=flip}
+    const cal={...r.cal,...L.cal},flip={...r.flip,...L.flip};S=(r.mod||0)>(L.mod||0)?{...L,...r}:{...r,...L};S.log=log;S.hist=[...(r.hist||[]),...(L.hist||[])].filter((x,i,a)=>a.findIndex(y=>y.t===x.t)===i).sort((a,b)=>a.t-b.t).slice(-KEEP);S.cal=cal;S.flip=flip}
   doc=dd;where='to your private space on this page';save();refresh()}catch{}}
 
 /* ---------- stick modes ---------- */
@@ -318,6 +337,7 @@ function jerkiness(path){if(path.length<12)return null;const K=Math.tan(Math.PI*
 const one=()=>!S.both&&(!cur||(cur.both===undefined&&!cur.check));
 const lead=alt=>one()&&S.side!=='turns'?S.side:alt; // the picked stick, or whatever the drill would use
 const use=i=>one()?lead(i%2?'r':'l'):''; // for two-stick drills: '' means both
+const hands=(a,b,c,d)=>b&&d?{l:a/b*100,r:c/d*100}:{};
 let pops=[];const pop=g=>{pops.push({...g,t:performance.now()});if(pops.length>6)pops.shift()};
 const D={
 hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then make the dot look painted on.',
@@ -326,7 +346,7 @@ hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then mak
   const b={};return{at:t=>{const i=Math.floor(t/5)%12;return{tg:[{s:lead(i%2?'r':'l'),x:sp[i][0]*A(),y:sp[i][1]*A(),r:rad}],on:t%5>1.3}},rec(o,s,t){if(!o.on)return;const k=Math.floor(t/5),g=o.tg[0];(b[k]??=[]).push([s[g.s+'x'],s[g.s+'y'],t0(),g.x,g.y])},
   parts(){const v=Object.values(b).filter(q=>q.length>60);let off=0,dr=0,sh=0;for(const q of v){const e=even(q.map(p=>[p[2],p[0]-p[3],p[1]-p[4]])),n=e.length;for(const c of[0,1]){const w=e.map(p=>p[c]);const m=w.reduce((a,x)=>a+x,0)/n;off+=m*m;const h=15,sm=w.slice(h,n-h).map((_,i)=>w.slice(i,i+2*h+1).reduce((a,x)=>a+x,0)/(2*h+1)-m);dr+=sm.reduce((a,x)=>a+x*x,0)/Math.max(1,sm.length);sh+=shake(w)**2}}const k=v.length||1;return{off:Math.sqrt(off/k)*100,dr:Math.sqrt(dr/k)*100,sh:Math.sqrt(sh/k)*100}},
   val(){const v=Object.values(b).filter(q=>q.length>20).map(q=>{const mx=q.reduce((a,p)=>a+p[0],0)/q.length,my=q.reduce((a,p)=>a+p[1],0)/q.length;return Math.sqrt(q.reduce((a,p)=>a+(p[0]-mx)**2+(p[1]-my)**2,0)/q.length)});return v.length?v.reduce((a,x)=>a+x,0)/v.length*100:0},
-  note(){const q=this.q=this.parts();return`Off centre ${q.off.toFixed(1)}%, slow drift ${q.dr.toFixed(1)}%, fast shake ${q.sh.toFixed(2)}%`},
+  data(){const q=this.q;return{off:q.off,dr:q.dr,sh:q.sh}},note(){const q=this.q=this.parts();return`Off centre ${q.off.toFixed(1)}%, slow drift ${q.dr.toFixed(1)}%, fast shake ${q.sh.toFixed(2)}%`},
   tip(){const q=this.q;const usual=Math.max(S.tr,.15);return S.tr&&q.sh>usual*1.4?`Your fast shake is ${q.sh>usual*2?'more than double':Math.round(q.sh/usual*100-100)+'% above'} your usual. Shake your hands out or take a break.`:q.off<1.5&&q.dr<1.5?'Very steady. Now do the same with a lighter thumb.':q.off>q.dr?`You parked ${q.off.toFixed(0)}% off centre. Move to the middle of the ring first, then hold.`:'The stick crept while you held it. Check the gap around the dot once a second.'}}}},
 hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Flick to the ring. It pops as soon as you land, and the next one is already waiting.',
  good:'One fast move, then a clean stop. No circling the ring.',slip:'Overshooting and bouncing back. Slow the last third of the move.',fly:'Snapping into a gap and levelling out at once.',ref:'speed',
@@ -339,32 +359,32 @@ hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Flick to the ring. It pops 
     if(dw>land){pop(g);const q=Math.log2(g.d/(2*rad())+1);hit++;tot++;bits+=q;mt+=age-land;b[0]+=q;b[1]+=age-land;b[2]++;b[3]++;caught();nx(s)}else if(age>lim/spd()){tot++;mt+=age;b[1]+=age;b[3]++;nx(s)}return g}};
   const lanes=two?[lane('l'),lane('r')]:[lane(lead(''))];
   return{step(dt,t,s){const tg=lanes.map(f=>f(dt,s));return{tg,ok:tg.every(g=>inside(g,s)),on:true,label:two?'Both sticks at once. Each ring pops as soon as you land, and the next one is already waiting':''}},
-  score:()=>tot?hit/tot*100:0,note:()=>`${two?`Left ${B.l[2]} of ${B.l[3]}, right ${B.r[2]} of ${B.r[3]} rings caught`:`${hit} of ${tot} rings caught`}, ${(mt?bits/mt:0).toFixed(1)} bits per second${two?' a stick':''}${jk.length>=10?`, jerkiness ${med(jk).toFixed(1)} (lower is smoother)`:''}`,
+  data:()=>({sec:tot?mt/tot:null,bits:mt?bits/mt:null,...(two?hands(B.l[2],B.l[3],B.r[2],B.r[3]):{})}),score:()=>tot?hit/tot*100:0,note:()=>`${two?`Left ${B.l[2]} of ${B.l[3]}, right ${B.r[2]} of ${B.r[3]} rings caught`:`${hit} of ${tot} rings caught`}, ${(mt?bits/mt:0).toFixed(1)} bits per second${two?' a stick':''}${jk.length>=10?`, jerkiness ${med(jk).toFixed(1)} (lower is smoother)`:''}`,
   tip(){const v=h=>B[h][1]?B[h][0]/B[h][1]:0,l=v('l'),q=v('r'),w=l<q?'left':'right';return hit<tot*.35?'Most rings timed out. Leave as soon as the ring appears, or lower the speed.':over>hit*.3?`You flew past ${over} of ${hit} rings. Go fast, then brake for the last third.`:Math.min(l,q)<Math.max(l,q)*.8?`Your ${w} stick is slower (${Math.min(l,q).toFixed(1)} against ${Math.max(l,q).toFixed(1)} bits per second). Watch that one next round.`:tot-hit>2?`${tot-hit} rings timed out. Move the moment the ring appears.`:'Clean stops on both sticks. Try 10% more speed.'}}}},
 trace:{n:'Slow trace',a:'Follow a moving ring',cue:'Look at the small dots ahead, not at your own stick.',
  good:'The dot glides round at one speed and never has to catch up.',slip:'Moving in little jerks. Slow down inside your fingers, not on the ring.',fly:'Orbits, and smooth long turns.',ref:'speed',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.22,.1,u),per=lerp(8,3.2,u),k=cur?.check?shuf([0,1,2],r):[3,...shuf([0,1,2],r)];let e=0,c=0;
   return{at(t){const j=Math.floor(t/7.5),s=lead(j%2?'l':'r'),w=TAU*(t%7.5)/per,q=k[j%k.length],a=A();if(q===3){const f=a/1.55;return{tg:[{s,x:f*(Math.sin(w)+.55*Math.sin(2.3*w+1)),y:f*(Math.cos(.8*w+.4)+.55*Math.sin(1.9*w)),r:rad}],on:t%7.5>1,seg:j}}const x=q===2?Math.sin(w)*a:Math.cos(w)*a*(q?-1:1),y=q===2?Math.sin(2*w)*a*.7:Math.sin(w)*a;return{tg:[{s,x,y,r:rad}],on:t%7.5>1,seg:j}},follow:1,
-  rec(o,s){if(o.on){e+=gap(o.tg[0],s);c++}},note(){this.q=track(Object.values(segs));return`Average gap ${(c?e/c*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}},
+  rec(o,s){if(o.on){e+=gap(o.tg[0],s);c++}},data(){return{lag:this.q&&Math.abs(this.q.lag),gap:c?e/c*100:null}},note(){this.q=track(Object.values(segs));return`Average gap ${(c?e/c*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}},
 clean:{n:'Clean axis',a:'Move one axis, keep the other at zero',cue:'Slide along the lane without touching its walls.',
  good:'A straight line. The thumb pushes forward, the index pulls back, and both pads stay on.',slip:'Yaw creeping in when you punch the throttle. Push the thumb straight ahead, not in an arc.',fly:'Rolls that stay on axis, punch-outs that keep their heading.',ref:'speed',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),c=lerp(.16,.045,u),per=lerp(6,2.6,u),o=shuf(['lx','ly','rx','ry'].filter(k=>k[0]===lead(k[0])),r),E={};let e=0,n=0;
   return{at(t){const j=Math.floor(t/7.5),k=o[j%o.length],v=Math.sin(TAU*(t%7.5)/per)*A();return{tg:[{s:k[0],x:k[1]==='x'?v:0,y:k[1]==='y'?v:0,ax:k[1],r:rad,c}],on:t%7.5>1.2,label:M()[k]+' only'}},
-  rec(q,s){if(q.on){const g=q.tg[0];const v=Math.abs(s[g.s+(g.ax==='x'?'y':'x')]),z=E[g.s+g.ax]??=[0,0];e+=v;n++;z[0]+=v;z[1]++}},note:()=>`Leak into the other axis: ${(n?e/n*100:0).toFixed(1)}% on average`,
+  rec(q,s){if(q.on){const g=q.tg[0];const v=Math.abs(s[g.s+(g.ax==='x'?'y':'x')]),z=E[g.s+g.ax]??=[0,0];e+=v;n++;z[0]+=v;z[1]++}},data:()=>({leak:n?e/n*100:null}),note:()=>`Leak into the other axis: ${(n?e/n*100:0).toFixed(1)}% on average`,
   tip(){const w=Object.entries(E).map(([k,q])=>[k,q[0]/q[1]*100]).sort((a,b)=>b[1]-a[1])[0];if(!w)return'';const[k,v]=w,into=M()[k[0]+(k[1]==='x'?'y':'x')].toLowerCase(),nm=M()[k].toLowerCase();return v<2.5?'Very little leak on any axis. Raise the speed.':`Worst leak: ${nm} moves spill ${v.toFixed(0)}% into ${into}. ${k[1]==='y'?'Push the thumb and pull the index in one straight line.':'Slide thumb and index sideways as one piece.'}`}}}},
 split:{n:'Split hands',a:'Two hands, two different jobs',cue:'Two rings, one gaze. Look between the sticks.',
  good:'Each hand keeps its own path, and neither one speeds up to match the other.',slip:'Both hands drifting into the same shape. Drop to one hand for a few seconds, then add the other.',fly:'Throttle control during any trick.',ref:'two',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.3,.15,u),per=lerp(7,3.8,u),f=r()<.5,q=L<4?1:L<7?1.5:4/3;let a=0,b=0,n=0;
   return{at(t){const w=TAU*t/per,ln=(h,v)=>h?[Math.sin(v)*A(),0]:[0,Math.sin(v)*A()],ci=(v,d)=>[Math.cos(v)*A()*.85*d,Math.sin(v)*A()*.85];
    const p=L<4?ln(f,w):L<7?ln(f,w):ci(w,f?1:-1),z=L<4?ln(!f,w):L<7?ln(!f,w*q):ln(f,w*q);const h=use(Math.floor(t/7.5));return{tg:[{s:'l',x:p[0],y:p[1],r:rad},{s:'r',x:z[0],y:z[1],r:rad}].filter(g=>!h||g.s===h),on:h&&S.side==='turns'?t%7.5>1.2:t>1.5,seg:h?Math.floor(t/7.5):0}},follow:1,
-  rec(o,s){if(o.on){n++;for(const g of o.tg)g.s==='l'?a+=inside(g,s):b+=inside(g,s)}},note:()=>one()?`On the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`,
+  rec(o,s){if(o.on){n++;for(const g of o.tg)g.s==='l'?a+=inside(g,s):b+=inside(g,s)}},data(){const q=track(Object.values(segs));return{lag:q&&Math.abs(q.lag),...(one()?{}:hands(a,n,b,n))}},note:()=>one()?`On the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`,
   tip(){const d=(a-b)/Math.max(1,n);if(one()||Math.abs(d)<.08)return trackTip(track(Object.values(segs)));const h=d>0?'r':'l',w=h==='r'?'right':'left';return trackTip(track([segs[h+'0']]),`Your ${w} hand`).replace(/^(Timing|The path|Clean)/,`On your ${w} hand: $1`)}}}},
 float:{n:'Throttle float',a:'Keep the quad inside the height band',cue:'Tiny throttle bumps. Correct the speed before the height.',
  good:'Small early nudges, back to hover before the quad arrives.',slip:'Waiting until it leaves the band, then sawing up and down.',fly:'Low hovers, gaps, and catching the bottom of a dive.',ref:'steady',
  mk(L,r,A){const u=(L-1)/9,h=lerp(.14,.055,u),gu=lerp(0,.09,u),tg=[r()<.5?.3:.7];for(let i=0;i<8;i++){let v;do v=.15+r()*.7;while(Math.abs(v-tg[i])<.2||Math.abs(v-.5)<h+.03);tg.push(v)} // never level with the start height, so plain hovering earns nothing
   let y=.5,v=0,run=0,best=0,hi=0,lo=0,al=0;
   return{step(dt,t,s){const T=(s[axOf('Throttle')]+1)/2,hv=.35+gu*Math.sin(t*1.7)*Math.sin(t*.6+1);v+=((T-hv)*1.6-v*1.2)*dt;y+=v*dt;if(y<0||y>1){y=clamp(y,0,1);v=0}
-   const c=tg[Math.floor(t/5)%9],ok=Math.abs(y-c)<h,on=t%5>1.6;run=ok?run+dt:0;best=Math.max(best,run);if(on){al+=dt;if(!ok)y>c?hi+=dt:lo+=dt}return{tg:[],ok,on,alt:{y,c,h,v,hv}}},note:()=>`Longest float ${best.toFixed(1)} s, too high ${al?Math.round(hi/al*100):0}% of the time, too low ${al?Math.round(lo/al*100):0}%`,
+   const c=tg[Math.floor(t/5)%9],ok=Math.abs(y-c)<h,on=t%5>1.6;run=ok?run+dt:0;best=Math.max(best,run);if(on){al+=dt;if(!ok)y>c?hi+=dt:lo+=dt}return{tg:[],ok,on,alt:{y,c,h,v,hv}}},data:()=>({best}),note:()=>`Longest float ${best.toFixed(1)} s, too high ${al?Math.round(hi/al*100):0}% of the time, too low ${al?Math.round(lo/al*100):0}%`,
   tip:()=>hi+lo>al*.85?'You rarely reached the band. Add or cut throttle until you are moving towards it, then ease back to hover.':hi+lo<al*.15?'Nicely held. Raise the speed so the band jumps more often.':hi>lo*1.4?'You ran high. Take throttle off sooner, while it is still climbing.':lo>hi*1.4?'You ran low. Add throttle sooner, while it is still sinking.':'You swung both ways. Make smaller bumps and wait for each one to work.'}}},
 shape:{n:'Freestyle shapes',a:'Copy the stick path of a trick',cue:'Ride the rings through the whole move.',
  good:'Throttle and rotation overlap, so one starts before the other ends.',slip:'Doing the trick as separate steps, with a dead stop between sticks.',fly:'Order from pilot tutorials, timing from a simple flight model at 800 degrees a second. Learn the order here, then the feel in a simulator.',ref:'pilots',
@@ -380,7 +400,7 @@ shape:{n:'Freestyle shapes',a:'Copy the stick path of a trick',cue:'Ride the rin
    const h=use(k),R=h?solo[h][q.i]:size[q.i],far=g=>hyp(g.x,g.y-rest(g.s).y)>R,tg=[{s:'l',x:V[mm.lx],y:V[mm.ly],r:R},{s:'r',x:V[mm.rx],y:V[mm.ry],r:R}].filter(g=>!h||g.s===h);return{tg,seg:h?k:0,on:t>=q.t0&&t<=q.t0+q.f[q.f.length-1][0]*tm,w:tg.some(far)?1:.15,label:link?`Linked run: ${nm(q)}, then ${nm(seq[k+1])}`:`${nm(q)}, ${Math.round(100*spd()/tm)}% of real speed`,sub:link?'':SHAPES[q.i][1]}},
   // a tenth or two early or late still counts: the path matters more than the exact moment
   hit(g,s,t){for(const k of[0,-.5,.5,-1,1])if(this.at(t+k*slack*spd()).tg.some(q=>q.s===g.s&&inside(q,s)))return true;return false},
-  rec(o,s){if(o.on){e+=o.tg.reduce((a,g)=>a+gap(g,s),0)/o.tg.length;n++}},note(){this.q=track(Object.values(segs));return`Average gap ${(n?e/n*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}}
+  rec(o,s){if(o.on){e+=o.tg.reduce((a,g)=>a+gap(g,s),0)/o.tg.length;n++}},data(){return{lag:this.q&&Math.abs(this.q.lag),gap:n?e/n*100:null}},note(){this.q=track(Object.values(segs));return`Average gap ${(n?e/n*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}}
 ,
 snap:{n:'Full snaps',a:'Flick to random spots',cue:'Flick to the ring. The moment you touch it, the next one pops up somewhere else.',
  good:'One clean flick straight to each ring, with no pause in between.',slip:'Stopping short of the ring, or swinging round in a curve.',fly:'The snap at the start and end of every roll, flip and yaw spin.',ref:'commit',
@@ -396,7 +416,7 @@ snap:{n:'Full snaps',a:'Flick to random spots',cue:'Flick to the ring. The momen
      if(ok){b[0]++;b[1]++;if(!first()){T.push(age);C.push(mx);b[2].push(age)}pop(g);next()}else if(age>lim/spd()+(first()?.5:.12)){b[1]++;next()}return ring()}};
    const lanes=two?[lane('l'),lane('r')]:[lane(lead(''))];
    return{step(dt,t,s){const tg=lanes.map(f=>f(dt,s));return{tg,ok:tg.every(g=>inside(g,s)),on:true,label:two?'Both sticks at once. Flick to each ring, and the next one pops up somewhere else':tg[0].s==='l'?'Left stick':'Right stick'}},
-    score:()=>sum(1)?sum(0)/sum(1)*100:0,note:()=>`${two?`Left ${B.l[0]} of ${B.l[1]}, right ${B.r[0]} of ${B.r[1]} rings hit`:`${sum(0)} of ${sum(1)} rings hit`}${T.length?`, ${med(T).toFixed(2)} s a flick, ${Math.round(med(C)*100)}% off the line`:''}`,
+    data:()=>({sec:T.length?med(T):null,line:C.length?med(C)*100:null,...(two?hands(B.l[0],B.l[1],B.r[0],B.r[1]):{})}),score:()=>sum(1)?sum(0)/sum(1)*100:0,note:()=>`${two?`Left ${B.l[0]} of ${B.l[1]}, right ${B.r[0]} of ${B.r[1]} rings hit`:`${sum(0)} of ${sum(1)} rings hit`}${T.length?`, ${med(T).toFixed(2)} s a flick, ${Math.round(med(C)*100)}% off the line`:''}`,
     tip(){const hit=sum(0),tot=sum(1),l=B.l[0]/Math.max(1,B.l[1]),q=B.r[0]/Math.max(1,B.r[1]),a=med(B.l[2]),b=med(B.r[2]);return hit<tot*.5?'Most rings got away. Go all the way out to them, or lower the speed.':two&&Math.abs(l-q)>.15?`Your ${l<q?'left':'right'} stick missed more. Give that one your eyes next round.`:two&&a&&b&&Math.max(a,b)>Math.min(a,b)*1.25?`Your ${a>b?'left':'right'} stick is slower (${Math.max(a,b).toFixed(2)} s a flick against ${Math.min(a,b).toFixed(2)}). Watch that one next round.`:med(C)>rad*1.3?`Your flicks curve ${Math.round(med(C)*100)}% off the line. Move thumb and index as one piece, straight at the ring.`:tot-hit>tot*.12?`${tot-hit} rings got away. Leave for the next one the moment one pops.`:'Fast and straight. Raise the speed.'}}}
   const rad=lerp(.18,.1,u),quick=lerp(.85,.35,u)*(two?1.4:1),lk=lerp(.3,.12,u);let cnt=0,pts=0,late=0,leaks=0,bounces=0;
   const lane=fix=>{let n=0,ph='rest',h=fix||'l',d=[0,1],age=0,dw=0,mx=0,bn=0,wait=.4;
@@ -409,13 +429,13 @@ snap:{n:'Full snaps',a:'Flick to random spots',cue:'Flick to the ring. The momen
     return ring()}};
   const lanes=two?[lane('l'),lane('r')]:[lane(lead(''))];
   return{step(dt,t,s){const tg=lanes.map(f=>f(dt,s)),g=tg[0];return{tg,ok:tg.every(g=>inside(g,s)),on:true,label:two?'Both sticks: out to the ring, straight back, and wait for the next one':g.ph==='go'?(g.s==='l'?'Left':'Right')+' stick, all the way out':g.ph==='back'?'Straight back':'Wait at rest'}},
-  score:()=>cnt?pts/cnt*100:0,note:()=>`${cnt-late} of ${cnt} snaps reached the end${two?` (left ${Math.min(B.l[0],B.l[1])} of ${B.l[1]}, right ${Math.min(B.r[0],B.r[1])} of ${B.r[1]})`:''}${T.length?`, ${med(T).toFixed(2)} s to get there, ${Math.round(med(C)*100)}% leak`:''}`,
+  data:()=>({out:T.length?med(T):null,line:C.length?med(C)*100:null}),score:()=>cnt?pts/cnt*100:0,note:()=>`${cnt-late} of ${cnt} snaps reached the end${two?` (left ${Math.min(B.l[0],B.l[1])} of ${B.l[1]}, right ${Math.min(B.r[0],B.r[1])} of ${B.r[1]})`:''}${T.length?`, ${med(T).toFixed(2)} s to get there, ${Math.round(med(C)*100)}% leak`:''}`,
   tip:()=>!cnt?'Bring the stick back to rest to start each snap.':Math.max(late,leaks,bounces)<=cnt*.12?'Fast, straight and clean. Raise the speed.':late>=leaks&&late>=bounces?`You missed the end ${late} times out of ${cnt}. Commit: feel the stick touch the stop.`:leaks>=bounces?`${leaks} snaps drifted sideways. Aim straight out, and move thumb and index as one piece.`:`You bounced past rest ${bounces} times. Brake on the way back, do not let the stick spring home.`}}},
 tiny:{n:'Tiny moves',a:'Both sticks near the centre',cue:'Zoomed in: this is only the middle quarter of the stick. Barely move.',
  good:'You can hardly see your fingers move. Both dots drift with their rings.',slip:'Little stabs. Lean on the stick instead of moving it.',fly:'Orbits, cruising lines and every small correction in between tricks.',ref:'centre',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.075,.032,u),per=lerp(11,6,u),p=r()*6;let a=0,b=0,n=0;
   return{follow:1,zoom:3.4,at(t){const w=TAU*t/per,h=use(Math.floor(t/7.5)),f=.26*A()/.95/1.5,L0=rest('l'),R0=rest('r'),R=rad*clamp(A()/.95,.45,1);return{tg:[{s:'l',x:f*(Math.sin(w+p)+.5*Math.sin(2.1*w)),y:L0.y+f*(Math.cos(.8*w+p)+.5*Math.sin(1.7*w+1)),r:R},{s:'r',x:f*(Math.cos(.9*w)+.5*Math.sin(1.9*w+p)),y:R0.y+f*(Math.sin(1.1*w+2)+.5*Math.cos(2.3*w)),r:R}].filter(g=>!h||g.s===h),on:h&&S.side==='turns'?t%7.5>1.2:t>1.5,seg:h?Math.floor(t/7.5):0}},
-  rec(o,s){if(o.on){n++;for(const g of o.tg)g.s==='l'?a+=inside(g,s):b+=inside(g,s)}},score:()=>n?(a+b)/n*(one()?100:50):0,note:()=>one()?`On the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`,
+  rec(o,s){if(o.on){n++;for(const g of o.tg)g.s==='l'?a+=inside(g,s):b+=inside(g,s)}},score:()=>n?(a+b)/n*(one()?100:50):0,data:()=>one()?{}:hands(a,n,b,n),note:()=>one()?`On the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`,
   tip(){const h=one()&&S.side!=='turns'?S.side:a>b?'r':'l',w=h==='r'?'right':'left',q=track(Object.entries(segs).filter(x=>x[0][0]===h).map(x=>x[1]));return n&&a+b>n*(one()?.85:1.7)?'You stayed on it. Raise the speed.':q&&q.gain>1.2?`Your ${w} hand moved ${Math.round(q.gain*100-100)}% too much. Lean on the stick, do not push it.`:q&&q.lag>150?`Your ${w} hand ran ${(q.lag/1000).toFixed(2)} seconds behind. Keep it moving slowly, never wait and catch up.`:`Your ${w} hand ${one()?'gets':'is the one that gets'} shaky near centre. Rest its spare fingers on the radio.`}}}},
 mem:{n:'Stick memory',a:'Find the same spot without looking',cue:'Feel where the ring is. Then go back there with everything hidden.',
  good:'You move once, stop, and trust it. The spot shows up right under your dot.',slip:'Hunting around for it. Go once, stop, and learn from the miss.',fly:'Goggles hide your hands. The same roll needs the same stick every time.',ref:'repeat',
@@ -428,7 +448,7 @@ mem:{n:'Stick memory',a:'Find the same spot without looking',cue:'Feel where the
     if(still||age>3.5/v){e=still?gap({s:h,...p},s):1;E.push(e);if(still)F.push(far(s)-hyp(p.x,p.y-q.y));k++;ph='look';age=dw=0}g={...g,...aim,hide:1}}
    else{lab=e>=1?'Too slow':`Off by ${Math.round(e*100)}%`;if(age>.8){ph='home';age=dw=0}}
    return{tg:[g],ok:i,on:ph==='look',label:lab,cover:ph==='go'?h:''}},
-  score:()=>E.length?E.reduce((a,x)=>a+clamp(1-x/(2*tol),0,1),0)/E.length*100:0,note:()=>`${E.length} tries, off by ${E.length?Math.round(med(E)*100):0}% of full stick`,
+  score:()=>E.length?E.reduce((a,x)=>a+clamp(1-x/(2*tol),0,1),0)/E.length*100:0,data:()=>({miss:E.length?med(E)*100:null}),note:()=>`${E.length} tries, off by ${E.length?Math.round(med(E)*100):0}% of full stick`,
   tip(){const m=F.length?F.reduce((a,x)=>a+x,0)/F.length:0;return F.length<E.length*.6||!F.length?'Move once, then stop still. It counts the spot as soon as you stop.':m<-.05?`You stop ${Math.round(-m*100)}% short. Go a little further than feels right.`:m>.05?`You go ${Math.round(m*100)}% too far. Stop a little earlier than feels right.`:med(E)<tol*.4?'Very close every time. Raise the speed.':'The distance is right but the direction wanders. Set the angle first, then push.'}}}},
 quad:{n:'Live quad',a:'All four controls, and it moves back',cue:'Sticks set how fast it moves, not where it is. Let go before you arrive.',
  good:'A short push, back to centre, then wait. Throttle never stops making small bumps.',slip:'Holding the stick until it reaches the ring. By then it is too late to stop.',fly:'Everything. This is the closest drill to real acro flying.',ref:'whole',
@@ -442,7 +462,7 @@ quad:{n:'Live quad',a:'All four controls, and it moves back',cue:'Sticks set how
    const on=t%6>1.8,craft=['l','r'].filter(h=>!hand||h===hand).map(h=>{const X=mm[h+'x'],Y=mm[h+'y'],c={s:h,x:q[X],y:q[Y],tx:want(X),ty:want(Y),r:rad};c.hit=hyp(c.x-c.tx,c.y-c.ty)<rad;return c});
    if(on){n++;for(const c of craft)c.s==='l'?a+=c.hit:b+=c.hit;for(const k of K)if(mine(k)){cn[k]++;const e=q[k]-want(k);out1[k]+=Math.abs(e);bias[k]+=e}}
    return{tg:[],ok:craft.every(c=>c.hit),on,craft,fly}},
-  score:()=>n?(a+b)/n*(one()?100:50):0,note:()=>one()?`In the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left ring ${n?Math.round(a/n*100):0}%, right ring ${n?Math.round(b/n*100):0}%`,
+  score:()=>n?(a+b)/n*(one()?100:50):0,data:()=>one()?{}:hands(a,n,b,n),note:()=>one()?`In the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left ring ${n?Math.round(a/n*100):0}%, right ring ${n?Math.round(b/n*100):0}%`,
   tip(){if(!n)return'';const av=k=>out1[k]/Math.max(1,cn[k]),k=[...K].sort((x,y)=>av(y)-av(x))[0],m=av(k);return m<rad*.4?'Everything stayed close. Raise the speed.':k==='Throttle'?`Height was the weakest. You were mostly too ${bias[k]>0?'high':'low'}: bump the throttle earlier, then wait.`:`${W[k]} was the weakest. Give a short push, then centre the stick before it arrives.`}}}}
 };
 const IDS_=Object.keys(D);
@@ -539,6 +559,8 @@ function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=ru
   if(used){const was=today();S.day={k:dayKey(),s:was+LEN(cur)};const m=S.day.s;if(sel==='hold'&&run.q)S.tr=S.tr?S.tr*.8+run.q.sh*.2:run.q.sh;
     streak+=LEN(cur);if(streak>=300&&qi<Q.length-1){streak=0;left=30;brk='Longer break: let go of the sticks.'}
     for(const[q,w]of[[1200,'20 minutes of stick time today. Take a couple of minutes off.'],[2400,'About 40 minutes of stick time today. That is a sensible place to stop.']])if(was<q&&m>=q)brk=w;
+    const num={};if(!cur.warm)for(const[k,v]of Object.entries(run.data?.()||{}))if(Number.isFinite(v))num[k]=+v.toFixed(2);
+    S.hist.push({t:Date.now(),d:sel,p,l:L,s:cur.check?100:S.speed,n:LEN(cur),...(cur.check?{k:'c'}:cur.blind?{k:'b'}:cur.warm?{k:'w'}:{}),...(one()?{o:1}:{}),m:num});S.hist=S.hist.slice(-KEEP);
     rounds.push({p,L});const same=rounds.filter(x=>x.L===L);if(!session&&!brk&&same.length>3&&Math.max(...same.slice(-2).map(x=>x.p))<=Math.max(...same.map(x=>x.p))-15)brk='Your scores are sliding. This is a good place to stop.';save()}
   scores.push(p);msg={p,note,lvl,tip,brk};if(qi===Q.length-1&&!session)left=0;paint()}
 function finish(){const s=session,ok=s&&used&&s.n>=8;if(ok){S.log.push({v:3,id:s.id,w:s.w,c:s.c,n:s.n});save()}
@@ -673,16 +695,62 @@ const STUDIES=[
 $('studies').innerHTML=STUDIES.map(s=>typeof s==='string'?`<h2 class="gr">${s}</h2>`:`<div class="st"><div><h3>${s[0]}</h3><p>${s[1]}</p></div><p><strong>In this trainer:</strong> ${s[2]}</p><p>${s[3]}<small>${s[4].map(l=>lk(l[0],l[1])).join('<br>')}</small></p></div>`).join('');
 
 const tests=()=>S.log.filter(l=>l.v===3); // older tests showed the live score and look-ahead dots, so their scores don't compare
-function chart(el,vals,name){const w=el.clientWidth||300,h=170,p=28,X=i=>vals.length<2?w/2:p+i*(w-p-34)/(vals.length-1),Y=v=>h-22-v*(h-40)/100;
-  el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=[0,50,100].map(v=>`<path d="M${p} ${Y(v)}H${w}" stroke="var(--line)"/><text x="0" y="${Y(v)+5}" font-size="13" fill="var(--dim)">${v}</text>`).join('')+(vals.length?`<path d="M${vals.map((v,i)=>X(i)+' '+Y(v)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===vals.length-1?6:3.5}" fill="${i===vals.length-1?'var(--red)':'var(--ink)'}"><title>${name}, test ${i+1} of ${vals.length}: ${v}%</title></circle>`).join(''):`<text x="${w/2}" y="${Y(50)-8}" text-anchor="middle" font-size="15" fill="var(--dim)">First planned session goes here</text>`)}
+/* ---------- progress graphs ---------- */
+const METRIC={ // name, unit, decimals, what is better
+ lag:['Timing error','ms',0,'Lower is better. How far behind or ahead of the ring you ran.'],gap:['Average gap','% of full stick',1,'Lower is better. How far your stick was from the ring.'],
+ sec:['Time per ring','s',2,'Lower is better.'],out:['Time to reach the ring','s',2,'Lower is better.'],bits:['Speed and accuracy together','bits per second',1,'Higher is better.'],line:['Off the line','% of full stick',1,'Lower is better. How much your flicks curve.'],
+ leak:['Leak into the other axis','% of full stick',1,'Lower is better.'],miss:['Stick memory miss','% of full stick',1,'Lower is better. How far off you were with everything hidden.'],best:['Longest float','s',1,'Higher is better.'],
+ off:['Off centre','% of full stick',1,'Lower is better. How far from the middle of the ring you parked.'],dr:['Slow drift','% of full stick',1,'Lower is better.'],sh:['Fast shake','% of full stick',2,'Lower is better. It often rises when your hands are tired or cold.']};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}),when=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,roll=(a,k)=>a.map((_,i)=>mean(a.slice(Math.max(0,i-k+1),i+1)));
+const nice=m=>{if(!(m>0))return 1;const p=10**Math.floor(Math.log10(m));return[1,2,2.5,5,10].map(q=>q*p).find(q=>q>=m)};
+const span=n=>n<3600?`${Math.round(n/60)} min`:`${Math.floor(n/3600)} h ${Math.round(n%3600/60)} min`;
+// one graph: o = {title, sub, t:[times], series:[{name,color,v}], max, unit, dec, dots, bars, h, extra:i=>text}
+function graph(host,o){const box=el('div','gx'+(o.wide?' w':''));box.append(el('h3','',o.title),el('p','',o.sub));host.append(box);
+  if(o.series.length>1){const k=el('div','key');for(const q of o.series){const a=el('span'),i=el('i');i.style.background=q.color;a.append(i,q.name);k.append(a)}box.append(k)}
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),W=box.clientWidth||300,H=o.h||190,n=o.t.length,all=o.series.flatMap(q=>q.v).filter(v=>v!=null),max=o.max||nice(Math.max(...all)),L=44,R=12,T=10,Bm=26;
+  const fmt=v=>v.toFixed(o.dec||0)+(o.unit==='%'?'%':''),bw=Math.min(24,(W-L-R)/n*.7),X=i=>o.bars?L+(i+.5)*(W-L-R)/n:n<2?(W+L-R)/2:L+6+i*(W-L-R-12)/(n-1),Y=v=>H-Bm-Math.min(v,max)/max*(H-Bm-T);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.setAttribute('tabindex','0');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',`${o.title}. ${o.series.map(q=>`${q.name}: first ${fmt(q.v.find(v=>v!=null)||0)}, latest ${fmt([...q.v].reverse().find(v=>v!=null)||0)}`).join('. ')}`);
+  let g='';for(const v of[0,max/2,max])g+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--dim)">${+v.toFixed(2)}${o.unit==='%'?'%':''}</text>`;
+  let lastX=-99,lastD='';o.t.forEach((t,i)=>{const d=day(t),x=X(i);if(d!==lastD&&x-lastX>62&&x<W-R-16){g+=`<text x="${x}" y="${H-6}" text-anchor="${i||o.bars?'middle':'start'}" font-size="13" fill="var(--dim)">${d}</text>`;lastX=x}lastD=d});
+  for(const q of o.series){if(o.bars){q.v.forEach((v,i)=>{if(!v)return;const x=X(i)-bw/2,y=Y(v),b=H-Bm,c=Math.min(4,bw/2,b-y);g+=`<path data-i="${i}" d="M${x} ${b}V${y+c}q0 ${-c} ${c} ${-c}H${x+bw-c}q${c} 0 ${c} ${c}V${b}z" fill="${q.color}"/>`});continue}
+    if(o.dots)q.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${n>150?2.5:4}" fill="${q.color}" opacity=".32"/>`});
+    const ln=o.dots?roll(q.v,5):q.v;let d='',pen=0;ln.forEach((v,i)=>{if(v==null){pen=0;return}d+=pen?(o.step?`H${X(i)}V${Y(v)}`:`L${X(i)} ${Y(v)}`):`M${X(i)} ${Y(v)}`;pen=1});
+    g+=`<path d="${d}" fill="none" stroke="${q.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;const e=ln.length-1;if(ln[e]!=null)g+=`<circle cx="${X(e)}" cy="${Y(ln[e])}" r="5" fill="${q.color}" stroke="var(--bg)" stroke-width="2"/>`}
+  g+=`<path class="hair" d="M0 ${T}V${H-Bm}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>`;svg.innerHTML=g;box.append(svg);
+  const tip=el('div','tp');tip.hidden=true;box.append(tip);const hair=svg.querySelector('.hair');let at=n-1;
+  const show=i=>{at=clamp(i,0,n-1);hair.setAttribute('transform',`translate(${X(at)} 0)`);hair.setAttribute('visibility',o.bars?'hidden':'visible');tip.replaceChildren(...o.series.map(q=>el('b','',(q.v[at]==null?'No score':(o.say||fmt)(q.v[at])+(o.unit&&o.unit!=='%'&&!o.say?' '+o.unit:''))+(o.series.length>1?' '+q.name.toLowerCase():''))),el('span','',o.extra?o.extra(at):when(o.t[at])));tip.hidden=false;
+    const w=tip.offsetWidth,x=X(at);tip.style.left=clamp(x+12+w>W?x-w-12:x+12,0,Math.max(0,W-w))+'px';tip.style.top=svg.offsetTop+6+'px'},hide=()=>{tip.hidden=true;hair.setAttribute('visibility','hidden')};
+  const near=e=>{const x=e.clientX-svg.getBoundingClientRect().left;let b=0,bd=1e9;for(let i=0;i<n;i++){const d=Math.abs(X(i)-x);if(d<bd){bd=d;b=i}}show(b)};
+  svg.addEventListener('pointermove',near);svg.addEventListener('pointerdown',near);svg.addEventListener('pointerleave',hide);svg.addEventListener('focus',()=>{if(svg.matches(':focus-visible'))show(at)});svg.addEventListener('blur',hide);
+  svg.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(at+k)}else if(e.key==='Escape')hide()})}
+const bars=(host,rows,max,color)=>{host.replaceChildren(...rows.map(([n,v,t])=>{const d=el('div'),u=el('u'),i=el('i');i.style.cssText=`width:${v/max*100}%;background:${color}`;u.append(i);d.append(el('span','',n),u,el('span','',t));return d}))};
+const pick={r:0,d:''};
+function prog(){const from=pick.r?new Date(new Date().setHours(0,0,0,0)).getTime()-(pick.r-1)*864e5:0,inR=S.hist.filter(x=>x.t>=from&&D[x.d]),mine=inR.filter(x=>!pick.d||x.d===pick.d),R=mine.filter(x=>!x.k),any=S.hist.some(x=>!x.k);
+  $('pnone').hidden=R.length>0;$('pmain').hidden=!R.length;$('pnh').textContent=any?'No rounds here yet':'Your graphs start with your next round';
+  $('pnp').textContent=any?'Pick a longer time or another drill.':'Set up your radio and play any drill. Every round from now on is added here. Rounds from before this update were not saved one by one, so they cannot be shown.';
+  const last=R.slice(-10).map(x=>x.p),prev=R.slice(-20,-10).map(x=>x.p),nm=pick.d?D[pick.d].n:'';
+  $('ph').textContent=!R.length?'Your progress':prev.length>=5?`${nm?nm+': a':'A'}ccuracy ${Math.round(mean(last))}% over your last ${last.length} rounds, ${Math.round(mean(prev))}% before that`:`${nm?nm+': a':'A'}ccuracy ${Math.round(mean(last))}% over your last ${last.length===1?'round':last.length+' rounds'}`;
+  const G=$('graphs');G.replaceChildren();
+  if(R.length){const t=R.map(x=>x.t),x=i=>{const q=R[i];return`${D[q.d].n}, level ${q.l}, ${q.s}% speed${q.o?', one stick':''}, ${when(q.t)}`},s1='var(--s1)',s2='var(--s2)';
+    $('kpi').replaceChildren(...[[Math.round(mean(R.map(q=>q.p)))+'%','Average accuracy'],[Math.max(...R.map(q=>q.p))+'%','Best round'],[R.length,R.length===1?'Round':'Rounds'],[span(mine.reduce((a,q)=>a+q.n,0)),`Stick time over ${new Set(mine.map(q=>day(q.t))).size} day${new Set(mine.map(q=>day(q.t))).size===1?'':'s'}`]].map(([b,c])=>{const d=el('div');d.append(el('b','',b),el('span','',c));return d}));
+    graph(G,{wide:1,h:260,title:'Accuracy over time',sub:'Each dot is a round. The line is the average of your last five. Drills get harder as you level up, so a flat line with rising levels still means you are improving.',t,series:[{name:'Accuracy',color:s1,v:R.map(q=>q.p)}],max:100,unit:'%',dots:1,extra:x});
+    if(pick.d){graph(G,{title:'Level over time',sub:'The level you played each round at, from 1 to 10.',t,series:[{name:'Level',color:s1,v:R.map(q=>q.l)}],max:10,step:1,say:v=>'Level '+v,extra:x});
+      for(const k of Object.keys(METRIC)){const Q=R.filter(q=>q.m?.[k]!=null);if(!Q.length)continue;const[n,u,dc,b]=METRIC[k];graph(G,{title:n,sub:`${b} Shown in ${u==='ms'?'milliseconds':u==='s'?'seconds':u}.`,t:Q.map(q=>q.t),series:[{name:n,color:s1,v:Q.map(q=>q.m[k])}],unit:u,dec:dc,dots:1,extra:i=>`Level ${Q[i].l}, ${Q[i].s}% speed, ${when(Q[i].t)}`})}}
+    else{const a=el('div','gx tall');a.append(el('h3','','Accuracy by drill'),el('p','','Average for each drill, best first.'));const h=el('div','rows');a.append(h);G.append(a);bars(h,IDS.map(i=>[i,R.filter(q=>q.d===i)]).filter(q=>q[1].length).map(([i,q])=>[D[i].n,mean(q.map(z=>z.p)),Math.round(mean(q.map(z=>z.p)))+'%']).sort((a,b)=>b[1]-a[1]),100,s1)}
+    const H=R.filter(q=>q.m?.l!=null&&q.m?.r!=null);if(H.length)graph(G,{title:'Left hand against right hand',sub:'Percent on target for each stick, in rounds where both had a job. Average of five rounds.',t:H.map(q=>q.t),series:[{name:'Left stick',color:s1,v:roll(H.map(q=>q.m.l),5)},{name:'Right stick',color:s2,v:roll(H.map(q=>q.m.r),5)}],max:100,unit:'%',extra:i=>`${D[H[i].d].n}, ${when(H[i].t)}`});
+    const d0=new Date(Math.max(from,mine[0].t));d0.setHours(12,0,0,0);const ds=[];for(const e=new Date();d0.setHours(12,0,0,0)<=e.setHours(23,59,0,0);d0.setDate(d0.getDate()+1))ds.push(d0.getTime());const dd=ds.slice(-30);
+    graph(G,{title:'Stick time each day',sub:`Minutes on the sticks${dd.length===30?', last 30 days':''}. Cold tests and warm-ups count too.`,t:dd,series:[{name:'Minutes',color:s1,v:dd.map(z=>mine.filter(q=>new Date(q.t).toDateString()===new Date(z).toDateString()).reduce((a,q)=>a+q.n/60,0))}],bars:1,say:v=>v<1?Math.round(v*60)+' s':Math.round(v)+' min',extra:i=>day(dd[i])});
+    $('tbl').querySelector('tbody').replaceChildren(...R.slice(-100).reverse().map(q=>{const w=el('tr');w.append(...[when(q.t),D[q.d].n,q.p+'%',q.l,q.s+'%'].map(v=>el('td','',v)));return w}))}
+  const T=tests();$('coldp').textContent=`The three tests that open each planned session never change, whatever level, ring distance or speed you use. That makes them the fairest way to compare one day with another.${T.length?'':' They show here after your first planned session.'}`;
+  const C=$('charts');C.replaceChildren();if(T.length)for(const c of CHECK){const Q=T.filter(l=>l.c?.[c]!=null);if(Q.length)graph(C,{title:D[c].n,sub:'Percent on target',t:Q.map(l=>l.id),series:[{name:'Cold test',color:'var(--s1)',v:Q.map(l=>l.c[c])}],max:100,unit:'%',h:170})}
+  bars($('lv'),IDS.map(i=>[D[i].n,lev(i),lev(i)+' of 10']),10,'var(--yel)');$('saved').textContent=`Your last ${KEEP} rounds are saved ${where}.`}
+$('pdrill').replaceChildren(new Option('All drills',''),...IDS.map(i=>new Option(D[i].n,i)));$('pdrill').onchange=e=>{pick.d=e.target.value;prog()};$('prange').onchange=e=>{pick.r=+e.target.value;prog()};
 function refresh(){const w=week(),n=S.log.length;
   $('ptxt').innerHTML=`${n} planned session${n===1?'':'s'} done. Highlighted week is up next. ${S.wk?'You picked this week. <button id="auto">Follow my progress</button>':''}`;
   $('weeks').innerHTML=WEEKS.map((k,i)=>{const q=build(i+1,n);return`<div class="wk" ${i+1===w?'data-on':''}><div><h3>Week ${i+1}: ${k.n}</h3><p>About ${mins(q)} minutes, ${q.length} rounds</p>${i+1===w?'<button class="go" data-go>Start planned session</button>':`<button data-w="${i+1}">Use this week</button>`}</div><div><div class="seq">${q.map(r=>`<span${r.check?' class="c"':''}>${D[r.id].n}${r.blind?', no-look':''}</span>`).join('')}</div><p>${k.t}</p><p>${k.f}</p></div></div>`}).join('');
-  $('charts').innerHTML=CHECK.map(c=>{const v=tests().map(l=>l.c?.[c]).filter(x=>x!=null);return`<div><h3>${D[c].n}</h3><b>${v.length?Math.round(v[v.length-1])+'%':'–'}</b><svg data-c="${c}" role="img" aria-label="${D[c].n} cold test scores"></svg></div>`}).join('');
-  $('charts').querySelectorAll('svg').forEach(e=>chart(e,tests().map(l=>l.c?.[e.dataset.c]).filter(x=>x!=null).slice(-30),D[e.dataset.c].n));
-  const T=tests(),z=T.length,f=T[0]?.c?.wob,l=T[z-1]?.c?.wob;$('ph').textContent=z?(z>1&&f&&l?`Cold wobble: ${f.toFixed(1)}% of full stick at first, ${l.toFixed(1)}% now`:`First cold wobble: ${(l||0).toFixed(1)}% of full stick`):'Your cold test scores will show here';
-  $('lv').innerHTML=IDS.map(i=>`<div><span>${D[i].n}</span><u><i style="width:${lev(i)*10}%"></i></u><span>${lev(i)} of 10</span></div>`).join('');
-  $('saved').textContent=`Progress is saved ${where}.`;paint()}
+  if(!$('progress').hidden)prog();paint()}
 
 /* ---------- stick set-up ---------- */
 const steps=()=>{const th=axOf('Throttle'),L={l:'left',r:'right'},say=k=>k===th?`Push the throttle (${L[k[0]]} stick) fully up and hold it.`:`Push the ${L[k[0]]} stick fully ${k[1]==='x'?'right':'up'} and hold it.`;
@@ -739,7 +807,7 @@ $('speed').oninput=$('speed').onchange=e=>setSpeed(+e.target.value);$('slower').
 $('nearer').onclick=()=>setReach(S.reach-15);$('farther').onclick=()=>setReach(S.reach+15);
 $('exg').onclick=()=>example(false);$('exb').onclick=()=>example(true);
 $('pause').onclick=()=>{paused=!paused;paint()};$('skip').onclick=()=>{left=0};$('stop').onclick=stopAll;
-let armed=0;$('wipe').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{armed=0;e.target.textContent='Erase my progress'},4000);return}S.log=[];S.lv={};S.sim={};S.wk=0;save();refresh()};
+let armed=0;$('wipe').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{armed=0;e.target.textContent='Erase my progress'},4000);return}S.log=[];S.hist=[];S.lv={};S.sim={};S.wk=0;save();refresh()};
 addEventListener('keydown',e=>{if($('dlg').open||e.target.closest?.('button,a,select,input'))return;const busy=['count','run','rest'].includes(mode);if(e.code==='Space'&&!$('train').hidden){e.preventDefault();busy?$('pause').click():$('one').click()}else if(e.code==='Escape'&&busy)stopAll()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&['count','run','rest'].includes(mode)){paused=true;paint()}});
 const at=e=>{const r=cv.getBoundingClientRect(),p=ptr[e.pointerId],c=cen(p.s),k=sz*.41;const z=run?.zoom||1,o=run?.zoom?rest(p.s).y:0;st[p.s+'x']=clamp((e.clientX-r.left-c[0])/k/z,-1,1);st[p.s+'y']=clamp((c[1]-(e.clientY-r.top))/k/z+o,-1,1)};
@@ -747,7 +815,7 @@ cv.addEventListener('pointerdown',e=>{if(pad)return;if(mode==='ex'||mode==='done
 cv.addEventListener('pointermove',e=>{if(ptr[e.pointerId])at(e)});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>delete ptr[e.pointerId]);
 
 let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1e3||0);prev=n;tick(dt);dstep(dt);if(!$('train').hidden)draw();else if(!calm&&!$('warmup').hidden)for(const c of wdots){const k=c.dataset.k,[x,y]=wpt(k,(n/1e3%WARM[k][2])/WARM[k][2],+c.dataset.h);c.setAttribute('cx',x);c.setAttribute('cy',y)}requestAnimationFrame(loop)}
-const ro2=new ResizeObserver(()=>{if(!$('progress').hidden)$('charts').querySelectorAll('svg').forEach(e=>chart(e,tests().map(l=>l.c?.[e.dataset.c]).filter(x=>x!=null).slice(-30),D[e.dataset.c].n))});ro2.observe($('progress'));
+let pw=0;const ro2=new ResizeObserver(()=>{const w=$('progress').clientWidth;if(!$('progress').hidden&&w!==pw){pw=w;prog()}});ro2.observe($('progress'));
 size();refresh();route();if(calm)live();else example(false);requestAnimationFrame(loop);cloud();
 }
 </script>

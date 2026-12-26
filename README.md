@@ -19,6 +19,7 @@ There is nothing to install. To use it offline, download `index.html` and open i
 - A tip after most rounds on what to fix next
 - A guided warm-up for both sticks
 - A four-week plan with tests that track your progress
+- Progress graphs for accuracy, levels, each hand and more
 - Hand drills you can do without a radio
 - Sliders for ring distance, speed and round length, plus ring size in quick hops
 - One-stick mode, stick modes 1 to 4, and a radio picker

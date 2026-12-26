@@ -4,6 +4,13 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 22: progress graphs
+- The trainer now saves every round, up to the last 800. Earlier rounds were not saved one by one, so the graphs start fresh.
+- Rebuilt the Progress page with graphs for accuracy, level, left against right hand and daily stick time.
+- Each drill also graphs its own numbers, such as timing error, time per ring, leak and memory miss.
+- Added filters for time and drill, headline numbers, details on hover and a table of recent rounds.
+- Cold tests and drill levels are still there, further down the page.
+
 ## Version 21: grip guide removed
 - Removed the "Set the pinch first" picture and tips from the Train page.
 
