@@ -117,13 +117,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
     </div>
   </div>
 
-  <style>
-  .guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-  .guide p{margin:.3em 0}
-  @media(max-width:860px){.guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:480px){.guide{grid-template-columns:minmax(0,1fr)}}
-  </style>
-  <div class="band"><div class="guide" id="guide"></div></div>
 </section>
 
 <section id="warmup" hidden>
@@ -341,7 +334,7 @@ const hands=(a,b,c,d)=>b&&d?{l:a/b*100,r:c/d*100}:{};
 let pops=[];const pop=g=>{pops.push({...g,t:performance.now()});if(pops.length>6)pops.shift()};
 const D={
 hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then make the dot look painted on.',
- good:'The dot reaches the ring once, stops, and stays. Your grip goes softer after it lands.',slip:'Chasing every tiny shake with a new correction. Let the small ones go.',fly:'Long proximity lines and slow cinematic passes.',ref:'steady',
+ good:'The dot reaches the ring once, stops, and stays. Your grip goes softer after it lands.',slip:'Chasing every tiny shake with a new correction. Let the small ones go.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.17,.05,u),sp=[];for(let i=0;i<12;i++){const a=r()*TAU,d=.75+.25*r();sp.push([Math.cos(a)*d,Math.sin(a)*d])}
   const b={};return{at:t=>{const i=Math.floor(t/5)%12;return{tg:[{s:lead(i%2?'r':'l'),x:sp[i][0]*A(),y:sp[i][1]*A(),r:rad}],on:t%5>1.3}},rec(o,s,t){if(!o.on)return;const k=Math.floor(t/5),g=o.tg[0];(b[k]??=[]).push([s[g.s+'x'],s[g.s+'y'],t0(),g.x,g.y])},
   parts(){const v=Object.values(b).filter(q=>q.length>60);let off=0,dr=0,sh=0;for(const q of v){const e=even(q.map(p=>[p[2],p[0]-p[3],p[1]-p[4]])),n=e.length;for(const c of[0,1]){const w=e.map(p=>p[c]);const m=w.reduce((a,x)=>a+x,0)/n;off+=m*m;const h=15,sm=w.slice(h,n-h).map((_,i)=>w.slice(i,i+2*h+1).reduce((a,x)=>a+x,0)/(2*h+1)-m);dr+=sm.reduce((a,x)=>a+x*x,0)/Math.max(1,sm.length);sh+=shake(w)**2}}const k=v.length||1;return{off:Math.sqrt(off/k)*100,dr:Math.sqrt(dr/k)*100,sh:Math.sqrt(sh/k)*100}},
@@ -349,7 +342,7 @@ hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then mak
   data(){const q=this.q;return{off:q.off,dr:q.dr,sh:q.sh}},note(){const q=this.q=this.parts();return`Off centre ${q.off.toFixed(1)}%, slow drift ${q.dr.toFixed(1)}%, fast shake ${q.sh.toFixed(2)}%`},
   tip(){const q=this.q;const usual=Math.max(S.tr,.15);return S.tr&&q.sh>usual*1.4?`Your fast shake is ${q.sh>usual*2?'more than double':Math.round(q.sh/usual*100-100)+'% above'} your usual. Shake your hands out or take a break.`:q.off<1.5&&q.dr<1.5?'Very steady. Now do the same with a lighter thumb.':q.off>q.dr?`You parked ${q.off.toFixed(0)}% off centre. Move to the middle of the ring first, then hold.`:'The stick crept while you held it. Check the gap around the dot once a second.'}}}},
 hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Flick to the ring. It pops as soon as you land, and the next one is already waiting.',
- good:'One fast move, then a clean stop. No circling the ring.',slip:'Overshooting and bouncing back. Slow the last third of the move.',fly:'Snapping into a gap and levelling out at once.',ref:'speed',
+ good:'One fast move, then a clean stop. No circling the ring.',slip:'Overshooting and bouncing back. Slow the last third of the move.',
  mk(L,r,A){const two=both(),u=(L-1)/9,base=lerp(.14,.055,u),rad=()=>Math.min(base*S.size/100,A()*.45),lim=lerp(1.9,.8,u)*(two?1.5:1),land=.07;let n=0,hit=0,tot=0,bits=0,mt=0,over=0;const jk=[],B={l:[0,0,0,0],r:[0,0,0,0]};
   // one lane of rings. With both sticks live there are two, and neither waits for the other
   const lane=fix=>{let g,age=0,dw=0,path=[];
@@ -362,32 +355,32 @@ hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Flick to the ring. It pops 
   data:()=>({sec:tot?mt/tot:null,bits:mt?bits/mt:null,...(two?hands(B.l[2],B.l[3],B.r[2],B.r[3]):{})}),score:()=>tot?hit/tot*100:0,note:()=>`${two?`Left ${B.l[2]} of ${B.l[3]}, right ${B.r[2]} of ${B.r[3]} rings caught`:`${hit} of ${tot} rings caught`}, ${(mt?bits/mt:0).toFixed(1)} bits per second${two?' a stick':''}${jk.length>=10?`, jerkiness ${med(jk).toFixed(1)} (lower is smoother)`:''}`,
   tip(){const v=h=>B[h][1]?B[h][0]/B[h][1]:0,l=v('l'),q=v('r'),w=l<q?'left':'right';return hit<tot*.35?'Most rings timed out. Leave as soon as the ring appears, or lower the speed.':over>hit*.3?`You flew past ${over} of ${hit} rings. Go fast, then brake for the last third.`:Math.min(l,q)<Math.max(l,q)*.8?`Your ${w} stick is slower (${Math.min(l,q).toFixed(1)} against ${Math.max(l,q).toFixed(1)} bits per second). Watch that one next round.`:tot-hit>2?`${tot-hit} rings timed out. Move the moment the ring appears.`:'Clean stops on both sticks. Try 10% more speed.'}}}},
 trace:{n:'Slow trace',a:'Follow a moving ring',cue:'Look at the small dots ahead, not at your own stick.',
- good:'The dot glides round at one speed and never has to catch up.',slip:'Moving in little jerks. Slow down inside your fingers, not on the ring.',fly:'Orbits, and smooth long turns.',ref:'speed',
+ good:'The dot glides round at one speed and never has to catch up.',slip:'Moving in little jerks. Slow down inside your fingers, not on the ring.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.22,.1,u),per=lerp(8,3.2,u),k=cur?.check?shuf([0,1,2],r):[3,...shuf([0,1,2],r)];let e=0,c=0;
   return{at(t){const j=Math.floor(t/7.5),s=lead(j%2?'l':'r'),w=TAU*(t%7.5)/per,q=k[j%k.length],a=A();if(q===3){const f=a/1.55;return{tg:[{s,x:f*(Math.sin(w)+.55*Math.sin(2.3*w+1)),y:f*(Math.cos(.8*w+.4)+.55*Math.sin(1.9*w)),r:rad}],on:t%7.5>1,seg:j}}const x=q===2?Math.sin(w)*a:Math.cos(w)*a*(q?-1:1),y=q===2?Math.sin(2*w)*a*.7:Math.sin(w)*a;return{tg:[{s,x,y,r:rad}],on:t%7.5>1,seg:j}},follow:1,
   rec(o,s){if(o.on){e+=gap(o.tg[0],s);c++}},data(){return{lag:this.q&&Math.abs(this.q.lag),gap:c?e/c*100:null}},note(){this.q=track(Object.values(segs));return`Average gap ${(c?e/c*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}},
 clean:{n:'Clean axis',a:'Move one axis, keep the other at zero',cue:'Slide along the lane without touching its walls.',
- good:'A straight line. The thumb pushes forward, the index pulls back, and both pads stay on.',slip:'Yaw creeping in when you punch the throttle. Push the thumb straight ahead, not in an arc.',fly:'Rolls that stay on axis, punch-outs that keep their heading.',ref:'speed',
+ good:'A straight line. The thumb pushes forward, the index pulls back, and both pads stay on.',slip:'Yaw creeping in when you punch the throttle. Push the thumb straight ahead, not in an arc.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),c=lerp(.16,.045,u),per=lerp(6,2.6,u),o=shuf(['lx','ly','rx','ry'].filter(k=>k[0]===lead(k[0])),r),E={};let e=0,n=0;
   return{at(t){const j=Math.floor(t/7.5),k=o[j%o.length],v=Math.sin(TAU*(t%7.5)/per)*A();return{tg:[{s:k[0],x:k[1]==='x'?v:0,y:k[1]==='y'?v:0,ax:k[1],r:rad,c}],on:t%7.5>1.2,label:M()[k]+' only'}},
   rec(q,s){if(q.on){const g=q.tg[0];const v=Math.abs(s[g.s+(g.ax==='x'?'y':'x')]),z=E[g.s+g.ax]??=[0,0];e+=v;n++;z[0]+=v;z[1]++}},data:()=>({leak:n?e/n*100:null}),note:()=>`Leak into the other axis: ${(n?e/n*100:0).toFixed(1)}% on average`,
   tip(){const w=Object.entries(E).map(([k,q])=>[k,q[0]/q[1]*100]).sort((a,b)=>b[1]-a[1])[0];if(!w)return'';const[k,v]=w,into=M()[k[0]+(k[1]==='x'?'y':'x')].toLowerCase(),nm=M()[k].toLowerCase();return v<2.5?'Very little leak on any axis. Raise the speed.':`Worst leak: ${nm} moves spill ${v.toFixed(0)}% into ${into}. ${k[1]==='y'?'Push the thumb and pull the index in one straight line.':'Slide thumb and index sideways as one piece.'}`}}}},
 split:{n:'Split hands',a:'Two hands, two different jobs',cue:'Two rings, one gaze. Look between the sticks.',
- good:'Each hand keeps its own path, and neither one speeds up to match the other.',slip:'Both hands drifting into the same shape. Drop to one hand for a few seconds, then add the other.',fly:'Throttle control during any trick.',ref:'two',
+ good:'Each hand keeps its own path, and neither one speeds up to match the other.',slip:'Both hands drifting into the same shape. Drop to one hand for a few seconds, then add the other.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.3,.15,u),per=lerp(7,3.8,u),f=r()<.5,q=L<4?1:L<7?1.5:4/3;let a=0,b=0,n=0;
   return{at(t){const w=TAU*t/per,ln=(h,v)=>h?[Math.sin(v)*A(),0]:[0,Math.sin(v)*A()],ci=(v,d)=>[Math.cos(v)*A()*.85*d,Math.sin(v)*A()*.85];
    const p=L<4?ln(f,w):L<7?ln(f,w):ci(w,f?1:-1),z=L<4?ln(!f,w):L<7?ln(!f,w*q):ln(f,w*q);const h=use(Math.floor(t/7.5));return{tg:[{s:'l',x:p[0],y:p[1],r:rad},{s:'r',x:z[0],y:z[1],r:rad}].filter(g=>!h||g.s===h),on:h&&S.side==='turns'?t%7.5>1.2:t>1.5,seg:h?Math.floor(t/7.5):0}},follow:1,
   rec(o,s){if(o.on){n++;for(const g of o.tg)g.s==='l'?a+=inside(g,s):b+=inside(g,s)}},data(){const q=track(Object.values(segs));return{lag:q&&Math.abs(q.lag),...(one()?{}:hands(a,n,b,n))}},note:()=>one()?`On the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`,
   tip(){const d=(a-b)/Math.max(1,n);if(one()||Math.abs(d)<.08)return trackTip(track(Object.values(segs)));const h=d>0?'r':'l',w=h==='r'?'right':'left';return trackTip(track([segs[h+'0']]),`Your ${w} hand`).replace(/^(Timing|The path|Clean)/,`On your ${w} hand: $1`)}}}},
 float:{n:'Throttle float',a:'Keep the quad inside the height band',cue:'Tiny throttle bumps. Correct the speed before the height.',
- good:'Small early nudges, back to hover before the quad arrives.',slip:'Waiting until it leaves the band, then sawing up and down.',fly:'Low hovers, gaps, and catching the bottom of a dive.',ref:'steady',
+ good:'Small early nudges, back to hover before the quad arrives.',slip:'Waiting until it leaves the band, then sawing up and down.',
  mk(L,r,A){const u=(L-1)/9,h=lerp(.14,.055,u),gu=lerp(0,.09,u),tg=[r()<.5?.3:.7];for(let i=0;i<8;i++){let v;do v=.15+r()*.7;while(Math.abs(v-tg[i])<.2||Math.abs(v-.5)<h+.03);tg.push(v)} // never level with the start height, so plain hovering earns nothing
   let y=.5,v=0,run=0,best=0,hi=0,lo=0,al=0;
   return{step(dt,t,s){const T=(s[axOf('Throttle')]+1)/2,hv=.35+gu*Math.sin(t*1.7)*Math.sin(t*.6+1);v+=((T-hv)*1.6-v*1.2)*dt;y+=v*dt;if(y<0||y>1){y=clamp(y,0,1);v=0}
    const c=tg[Math.floor(t/5)%9],ok=Math.abs(y-c)<h,on=t%5>1.6;run=ok?run+dt:0;best=Math.max(best,run);if(on){al+=dt;if(!ok)y>c?hi+=dt:lo+=dt}return{tg:[],ok,on,alt:{y,c,h,v,hv}}},data:()=>({best}),note:()=>`Longest float ${best.toFixed(1)} s, too high ${al?Math.round(hi/al*100):0}% of the time, too low ${al?Math.round(lo/al*100):0}%`,
   tip:()=>hi+lo>al*.85?'You rarely reached the band. Add or cut throttle until you are moving towards it, then ease back to hover.':hi+lo<al*.15?'Nicely held. Raise the speed so the band jumps more often.':hi>lo*1.4?'You ran high. Take throttle off sooner, while it is still climbing.':lo>hi*1.4?'You ran low. Add throttle sooner, while it is still sinking.':'You swung both ways. Make smaller bumps and wait for each one to work.'}}},
 shape:{n:'Freestyle shapes',a:'Copy the stick path of a trick',cue:'Ride the rings through the whole move.',
- good:'Throttle and rotation overlap, so one starts before the other ends.',slip:'Doing the trick as separate steps, with a dead stop between sticks.',fly:'Order from pilot tutorials, timing from a simple flight model at 800 degrees a second. Learn the order here, then the feel in a simulator.',ref:'pilots',
+ good:'Throttle and rotation overlap, so one starts before the other ends.',slip:'Doing the trick as separate steps, with a dead stop between sticks.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.34,.18,u),tm=lerp(2.6,1,u),slack=lerp(.22,.1,u),seq=[],pickT=cur?.trick===0?'mix':cur?.trick||S.trick,link=pickT==='run',one=SHAPES.findIndex(q=>q[0]===pickT),pool=one>=0?[one]:SHAPES.map((q,i)=>i).filter(i=>L>=SHAPES[i][4]);
   const three=shuf(pool,r).slice(0,3).map(i=>[i,SHAPES[i][3]&&r()<.5?-1:1]);
   let t0=1;while(t0<400)for(const[i,m]of link?three:shuf(pool,r).map(i=>[i,SHAPES[i][3]&&r()<.5?-1:1])){const f=SHAPES[i][2];seq.push({i,m,t0,f});t0+=f[f.length-1][0]*tm+(!link?.9:i===three[2][0]?1.2:.05)}let e=0,n=0;
@@ -403,7 +396,7 @@ shape:{n:'Freestyle shapes',a:'Copy the stick path of a trick',cue:'Ride the rin
   rec(o,s){if(o.on){e+=o.tg.reduce((a,g)=>a+gap(g,s),0)/o.tg.length;n++}},data(){return{lag:this.q&&Math.abs(this.q.lag),gap:n?e/n*100:null}},note(){this.q=track(Object.values(segs));return`Average gap ${(n?e/n*100:0).toFixed(0)}% of full stick${trackNote(this.q)}`},tip(){return trackTip(this.q)}}}}
 ,
 snap:{n:'Full snaps',a:'Flick to random spots',cue:'Flick to the ring. The moment you touch it, the next one pops up somewhere else.',
- good:'One clean flick straight to each ring, with no pause in between.',slip:'Stopping short of the ring, or swinging round in a curve.',fly:'The snap at the start and end of every roll, flip and yaw spin.',ref:'commit',
+ good:'One clean flick straight to each ring, with no pause in between.',slip:'Stopping short of the ring, or swinging round in a curve.',
  mk(L,r,A){const two=both(),u=(L-1)/9,T=[],C=[],B={l:[0,0,[]],r:[0,0,[]]},sum=c=>B.l[c]+B.r[c];
   if(!S.stop){const rad=lerp(.16,.085,u),lim=lerp(.95,.42,u)*(two?1.4:1);
    // one lane of rings. With both sticks live there are two, and neither waits for the other
@@ -432,13 +425,13 @@ snap:{n:'Full snaps',a:'Flick to random spots',cue:'Flick to the ring. The momen
   data:()=>({out:T.length?med(T):null,line:C.length?med(C)*100:null}),score:()=>cnt?pts/cnt*100:0,note:()=>`${cnt-late} of ${cnt} snaps reached the end${two?` (left ${Math.min(B.l[0],B.l[1])} of ${B.l[1]}, right ${Math.min(B.r[0],B.r[1])} of ${B.r[1]})`:''}${T.length?`, ${med(T).toFixed(2)} s to get there, ${Math.round(med(C)*100)}% leak`:''}`,
   tip:()=>!cnt?'Bring the stick back to rest to start each snap.':Math.max(late,leaks,bounces)<=cnt*.12?'Fast, straight and clean. Raise the speed.':late>=leaks&&late>=bounces?`You missed the end ${late} times out of ${cnt}. Commit: feel the stick touch the stop.`:leaks>=bounces?`${leaks} snaps drifted sideways. Aim straight out, and move thumb and index as one piece.`:`You bounced past rest ${bounces} times. Brake on the way back, do not let the stick spring home.`}}},
 tiny:{n:'Tiny moves',a:'Both sticks near the centre',cue:'Zoomed in: this is only the middle quarter of the stick. Barely move.',
- good:'You can hardly see your fingers move. Both dots drift with their rings.',slip:'Little stabs. Lean on the stick instead of moving it.',fly:'Orbits, cruising lines and every small correction in between tricks.',ref:'centre',
+ good:'You can hardly see your fingers move. Both dots drift with their rings.',slip:'Little stabs. Lean on the stick instead of moving it.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.075,.032,u),per=lerp(11,6,u),p=r()*6;let a=0,b=0,n=0;
   return{follow:1,zoom:3.4,at(t){const w=TAU*t/per,h=use(Math.floor(t/7.5)),f=.26*A()/.95/1.5,L0=rest('l'),R0=rest('r'),R=rad*clamp(A()/.95,.45,1);return{tg:[{s:'l',x:f*(Math.sin(w+p)+.5*Math.sin(2.1*w)),y:L0.y+f*(Math.cos(.8*w+p)+.5*Math.sin(1.7*w+1)),r:R},{s:'r',x:f*(Math.cos(.9*w)+.5*Math.sin(1.9*w+p)),y:R0.y+f*(Math.sin(1.1*w+2)+.5*Math.cos(2.3*w)),r:R}].filter(g=>!h||g.s===h),on:h&&S.side==='turns'?t%7.5>1.2:t>1.5,seg:h?Math.floor(t/7.5):0}},
   rec(o,s){if(o.on){n++;for(const g of o.tg)g.s==='l'?a+=inside(g,s):b+=inside(g,s)}},score:()=>n?(a+b)/n*(one()?100:50):0,data:()=>one()?{}:hands(a,n,b,n),note:()=>one()?`On the ring ${n?Math.round((a+b)/n*100):0}% of the time`:`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`,
   tip(){const h=one()&&S.side!=='turns'?S.side:a>b?'r':'l',w=h==='r'?'right':'left',q=track(Object.entries(segs).filter(x=>x[0][0]===h).map(x=>x[1]));return n&&a+b>n*(one()?.85:1.7)?'You stayed on it. Raise the speed.':q&&q.gain>1.2?`Your ${w} hand moved ${Math.round(q.gain*100-100)}% too much. Lean on the stick, do not push it.`:q&&q.lag>150?`Your ${w} hand ran ${(q.lag/1000).toFixed(2)} seconds behind. Keep it moving slowly, never wait and catch up.`:`Your ${w} hand ${one()?'gets':'is the one that gets'} shaky near centre. Rest its spare fingers on the radio.`}}}},
 mem:{n:'Stick memory',a:'Find the same spot without looking',cue:'Feel where the ring is. Then go back there with everything hidden.',
- good:'You move once, stop, and trust it. The spot shows up right under your dot.',slip:'Hunting around for it. Go once, stop, and learn from the miss.',fly:'Goggles hide your hands. The same roll needs the same stick every time.',ref:'repeat',
+ good:'You move once, stop, and trust it. The spot shows up right under your dot.',slip:'Hunting around for it. Go once, stop, and learn from the miss.',
  mk(L,r,A){const u=(L-1)/9,tol=lerp(.26,.1,u),E=[],F=[];let n=0,ph='show',h='l',p={x:0,y:0},k=0,age=0,dw=0,last=[],e=0,aim=null;
   const spot=()=>{h=lead(n++%2?'r':'l');const q=rest(h),a=r()*TAU,d=A()*(.4+.6*r());p={x:clamp(Math.cos(a)*d,-.95,.95),y:clamp(q.y+Math.sin(a)*d,-.95,.95)};k=0;ph='show';age=dw=0},far=s=>hyp(s[h+'x'],s[h+'y']-rest(h).y);spot();
   return{step(dt,t,s){const v=spd(),q=rest(h);age+=dt;let g={s:h,...(ph==='home'?q:p),r:ph==='home'?.2:tol*.7},lab='Feel this spot',i=inside(g,s);dw=i?dw+dt:0;
@@ -451,7 +444,7 @@ mem:{n:'Stick memory',a:'Find the same spot without looking',cue:'Feel where the
   score:()=>E.length?E.reduce((a,x)=>a+clamp(1-x/(2*tol),0,1),0)/E.length*100:0,data:()=>({miss:E.length?med(E)*100:null}),note:()=>`${E.length} tries, off by ${E.length?Math.round(med(E)*100):0}% of full stick`,
   tip(){const m=F.length?F.reduce((a,x)=>a+x,0)/F.length:0;return F.length<E.length*.6||!F.length?'Move once, then stop still. It counts the spot as soon as you stop.':m<-.05?`You stop ${Math.round(-m*100)}% short. Go a little further than feels right.`:m>.05?`You go ${Math.round(m*100)}% too far. Stop a little earlier than feels right.`:med(E)<tol*.4?'Very close every time. Raise the speed.':'The distance is right but the direction wanders. Set the angle first, then push.'}}}},
 quad:{n:'Live quad',a:'All four controls, and it moves back',cue:'Sticks set how fast it moves, not where it is. Let go before you arrive.',
- good:'A short push, back to centre, then wait. Throttle never stops making small bumps.',slip:'Holding the stick until it reaches the ring. By then it is too late to stop.',fly:'Everything. This is the closest drill to real acro flying.',ref:'whole',
+ good:'A short push, back to centre, then wait. Throttle never stops making small bumps.',slip:'Holding the stick until it reaches the ring. By then it is too late to stop.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.32,.14,u),gu=lerp(.05,.36,u),K=['Yaw','Throttle','Pitch','Roll'],W={Yaw:'Heading',Throttle:'Height',Pitch:'Pitch',Roll:'Roll'},T=[],q={Yaw:0,Throttle:0,Pitch:0,Roll:0},ph=K.map(()=>r()*6),out1={},bias={},cn={};let v=0,a=0,b=0,n=0;K.forEach(k=>out1[k]=bias[k]=cn[k]=0);
   for(let i=0;i<12;i++){const c=()=>{const z=r()*TAU,m=.7+.3*r();return[Math.cos(z)*m,Math.sin(z)*m]},x=c(),y=c(),mm=M();T.push({[mm.lx]:x[0],[mm.ly]:x[1],[mm.rx]:y[0],[mm.ry]:y[1]})}
   const rate=x=>Math.sign(x)*(.2*Math.abs(x)+.8*Math.abs(x)**3)*3,inv=z=>{let lo=0,hi=1;for(let i=0;i<14;i++){const m=(lo+hi)/2;rate(m)<Math.abs(z)?lo=m:hi=m}return Math.sign(z)*lo};
@@ -475,7 +468,7 @@ const c1=.92,WARM={ // name, how, seconds a lap, laps before turning round, path
  wplus:['Plus sign','Straight up and down, then straight side to side. Keep the other direction at zero.',7.5,2,line([[0,1],[0,-1],[0,0],[-1,0],[1,0],[0,0],[0,1]])],
  weight:['Figure eights','Lazy eights on their side. Keep one smooth speed through the middle.',5,3,z=>[Math.sin(z*TAU),Math.sin(z*2*TAU)*.7]],
  wspiral:['Spirals','Start wide, wind in to tiny circles at the centre, then wind back out.',10,1,z=>{const q=.12+.88*Math.abs(1-2*z);return[Math.sin(z*4*TAU)*q,Math.cos(z*4*TAU)*q]}]};
-for(const[k,w]of Object.entries(WARM))D[k]={wm:1,n:w[0],cue:w[1],good:'Loose hands, light thumbs, and the whole path covered.',slip:'Rushing. Slow and complete beats fast and small.',fly:'Two minutes before your first pack.',ref:'warm',
+for(const[k,w]of Object.entries(WARM))D[k]={wm:1,n:w[0],cue:w[1],good:'Loose hands, light thumbs, and the whole path covered.',slip:'Rushing. Slow and complete beats fast and small.',
  mk:(L,r,A)=>({lap:w[2],at(t){const l=Math.floor(t/w[2]),back=Math.floor(l/w[3])%2,z=(t%w[2])/w[2],[x,y]=w[4](back?1-z:z),a=A();return{tg:[{s:'l',x:x*a,y:y*a,r:.2},{s:'r',x:-x*a,y:y*a,r:.2}],on:true,label:back?'Now the other way':'Follow the ring with both sticks',laps:l+1}},note:()=>''})};
 const IDS=IDS_,lev=id=>S.lv[id]||(id==='quad'?1:3);
 
@@ -640,18 +633,9 @@ function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
   $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':(run||mode==='live'||mode==='done')&&!d.wm?`, level ${mode==='ex'?6:cur?.check?4:lev(sel)}`:'');
   for(const i of['sess','one','exg','exb'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
   $('sls').hidden=!!S.hid;$('shide').textContent=S.hid?'Show sliders':'Hide sliders';$('shide').setAttribute('aria-expanded',!S.hid);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);$('ssum').textContent=S.hid&&!cur?.check?`Distance ${S.reach}%, speed ${S.speed}%${sel==='hop'?`, ring size ${S.size}%`:''}, ${clock(S.len)} rounds`:'';{const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','nearer','farther','speed','slower','faster','len','shorter','longer','size','smaller','bigger'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('trick').value=S.trick;$('today').textContent=today()?`Stick time today: ${Math.max(1,Math.round(today()/60))} min`:'';$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
-  $('list').innerHTML=IDS.map(i=>`<button data-d="${i}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>Level ${lev(i)}</i></button>`).join('');
-  $('guide').innerHTML=[['A good rep',d.good],['The usual slip',d.slip],['Where you fly it',d.fly],['Why it is here',WHY[d.ref]]].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
+  $('list').innerHTML=IDS.map(i=>`<button data-d="${i}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>Level ${lev(i)}</i></button>`).join('');}
 const lk=(u,t)=>`<a href="${u}">${t}</a>`;
-const WHY={steady:'Older adults who practised skilled finger moves held a light pinch steadier than those who did not. <a href="#science">See the study</a>',
- speed:'Practice on a precision wrist task made movements smoother and less scattered, at every speed tested. <a href="#science">See the study</a>',
- two:'Parts that happen together in real flying are best practised together. <a href="#science">See the study</a>',
- commit:'On a real track, professionals used far more throttle and stronger stick inputs than beginners. <a href="#science">See the study</a>',
- centre:'With common rates, half stick gives only about a fifth of full rotation speed, and an orbit needs about a quarter of the stick. <a href="#science">See the numbers</a>',
- repeat:'Professionals repeated their lines more closely than beginners did, and goggles hide your hands. <a href="#science">See the study</a>',
- whole:'Skills used at the same time are best trained at the same time. <a href="#science">See the study</a>',
- warm:'Most surgery studies found a short, easy warm-up helped. <a href="#science">See the study</a>',
- pilots:'Racing pilots’ eyes ran about 0.2 seconds ahead of the drone’s thrust, so the dots show the path before you reach it. <a href="#science">See the study</a>'};
+
 
 /* ---------- plan, hands, progress, science ---------- */
 const HANDS=[

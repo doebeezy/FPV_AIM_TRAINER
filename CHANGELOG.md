@@ -4,6 +4,10 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 23: drill notes removed
+- Removed the four notes under the sticks on the Train page: a good rep, the usual slip, where you fly it and why it is here.
+- Good and sloppy examples still show their tips on the radio screen. The studies are still on the Science page.
+
 ## Version 22: progress graphs
 - The trainer now saves every round, up to the last 800. Earlier rounds were not saved one by one, so the graphs start fresh.
 - Rebuilt the Progress page with graphs for accuracy, level, left against right hand and daily stick time.
