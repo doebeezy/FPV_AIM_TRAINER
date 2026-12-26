@@ -2,14 +2,16 @@
 
 A stick trainer for FPV drone pilots who pinch the sticks. It runs in your browser and reads your own radio over USB.
 
+## [▶ Open the trainer](https://doebeezy.github.io/FPV_AIM_TRAINER/)
+
 ## Run it
 
-1. Download this repository and open `index.html` in Chrome or Edge.
+1. [Open the trainer](https://doebeezy.github.io/FPV_AIM_TRAINER/) in Chrome or Edge.
 2. Plug in your radio and choose **USB Joystick (HID)**.
 3. Push a stick to a corner so the browser can see the radio.
 4. Press **Set up sticks**, then **Start session**.
 
-There is nothing to install. It is one HTML file. The fonts load from Google Fonts when you are online.
+There is nothing to install. To use it offline, download `index.html` and open it in Chrome or Edge. Each copy keeps its own progress, so stick to one.
 
 ## What's in it
 
