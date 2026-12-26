@@ -1,8 +1,7 @@
-# Pinch grip trainer
-
+## [▶ FPV AIM TRAINER](https://doebeezy.github.io/FPV_AIM_TRAINER/)
 A stick trainer for FPV drone pilots who pinch the sticks. It runs in your browser and reads your own radio over USB.
 
-## [▶ Open the trainer](https://doebeezy.github.io/FPV_AIM_TRAINER/)
+
 
 ## Run it
 
