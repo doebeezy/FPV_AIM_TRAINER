@@ -1,0 +1,85 @@
+# Changelog
+
+Every change to the trainer, newest first. All of it was made on 26 December 2026.
+
+The commit history holds five saved versions: 9, 10, 17, 19 and 20. The versions in between are described here but don't have their own commit.
+
+## Version 20: ring size
+- Added a **Ring size** slider to Quick hops, from 50% to 300%.
+- Level-ups in Quick hops need rings at 100% or smaller.
+
+## Version 19: gray case
+- Changed the radio case from yellow to gray, with a darker gray in dark mode.
+
+## Version 18: radio look
+- Redesigned the Train page as an original handheld radio with an LCD screen, metal gimbals and rubber keys.
+- Added **Hide sliders** and **Reset sliders**.
+
+## Version 17: one-stick mode
+- Added **Use only one stick** to all 11 drills, with a choice of left, right or taking turns. It replaced "Keep both sticks live".
+- In Live quad, the other stick's controls hold themselves.
+
+## Version 16: Full snaps on both sticks
+- Both sticks flick at once, each with its own rings.
+- Scores show each hand, and the tip points out the slower one.
+
+## Version 15: Quick hops on both sticks
+- Both sticks hop at once, and neither waits for the other.
+
+## Version 14: random snaps
+- Full snaps rings now pop up at random spots all the way around the stick, not only on opposite sides.
+
+## Versions 12 and 13: faster flicks
+- Full snaps became non-stop flicking. A ring pops when you touch it and the next one appears straight away.
+- Made the rings smaller and quicker in Full snaps and Quick hops.
+- Kept the old out-and-back style as **Stop at centre each time**.
+- Fixed the sloppy example, which scored too well.
+
+## Version 11: new drills, warm-up and round length
+- Added four drills: Full snaps, Tiny moves, Stick memory and Live quad.
+- Added linked runs of three tricks.
+- Added a Warm-up tab with circles, X corners, box, plus sign, figure eights and spirals.
+- Added a **Round length** slider, from 30 seconds to 3 minutes.
+- Added a counter for 20 simulator tries of each trick.
+- Moved the start buttons directly under the sticks.
+
+## Version 10: research update
+- Replaced all five trick paths. In a simple flight model, none of the old ones flew the trick it was named after.
+- Added orbit, inverted yaw spin, Rubik's cube and Matty flip, and a menu to pick one trick.
+- Added a "Fix next" tip after rounds.
+- Kept both sticks live, with a slow ring for the resting stick.
+- Changed level-ups to 75%, and only at 100% speed or faster.
+- Hid the live score and look-ahead dots in cold tests. Older test scores no longer count in the charts.
+- Added a short warm-up, longer breaks and a daily stick-time count.
+- Expanded the Science tab.
+- Fixed a crash in no-look rounds, and easy points for doing nothing in Throttle float.
+
+## Version 9: start the drill you picked
+- **Start session** now runs six rounds of the selected drill.
+- Moved the mixed session to the Plan tab as **Start planned session**.
+
+## Version 8: speed
+- Added a **Speed** slider, from 50% to 200%.
+
+## Version 7: live slider
+- The ring distance slider now moves the rings live, even in the middle of a round.
+- Added Closer and Further buttons.
+- Fixed examples stopping by themselves when a stick rested off centre.
+
+## Versions 5 and 6: ring distance
+- Added a **Ring distance** slider and moved the rings further out by default.
+- Fixed Freestyle shapes, which broke for a moment in version 5.
+
+## Version 4: throttle direction
+- Fixed the upside-down throttle.
+- Added **Flip throttle**, plus flip buttons for every control in the stick set-up.
+- Changed the set-up order so a dropped throttle can't be saved as "up".
+
+## Version 3: radio picker and grip
+- Added a menu to choose which USB radio to use.
+- Rewrote the grip guide for thumbs on top and index fingers on the front.
+
+## Versions 1 and 2: first release
+- Seven stick drills with good and sloppy examples.
+- A four-week plan, six hand drills, progress charts and a Science tab.
+- USB radio support with stick set-up.
