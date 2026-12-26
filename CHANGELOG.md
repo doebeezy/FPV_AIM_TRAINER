@@ -4,6 +4,10 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 27: new name
+- Renamed the app from Pinch grip trainer to FPV Aim Trainer.
+- Added a crosshair in front of the name, in the style of the one in Betaflight's on-screen display.
+
 ## Version 26: home page and a simpler Train page
 - Added a home page. It shows your sticks moving live and lets you start a warm-up, your last drill or your planned session.
 - Moved the sliders, one-stick mode, No-look and radio options on the Train page behind one Settings button.
