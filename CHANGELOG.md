@@ -4,6 +4,13 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 25: coordinated yaw spins and rolls
+- Added a Yaw + roll page. It shows how to use both sticks so your view stays clean, matched to your camera angle.
+- Added a Yaw and roll drill with four moves: yaw spins, rolls, slow blend and mixed.
+- Pick your camera angle from 10 to 60 degrees and both rings move to fit it.
+- After a round, it tells you if the second stick was too little, too much or the wrong way.
+- Added a second stick graph to the Progress page and a source to the Science page.
+
 ## Version 24: example buttons removed
 - Removed the Good example and Sloppy example buttons from the Train page.
 - Picking a drill still plays a short preview, so you can see what to do before you start.
