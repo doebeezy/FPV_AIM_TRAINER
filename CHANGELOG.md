@@ -4,6 +4,13 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 29: figure eight combo
+- Added a Combo page and a Figure eight combo drill. The right stick draws a sideways figure eight while the left stick sweeps an upward curve.
+- The shapes are clean and even. The order, direction and speed come from a flight recording.
+- Added a step-by-step session of about 5 minutes: right stick, left stick, then both.
+- Level 8 runs at the speed in the recording. Lower levels are slower.
+- Tips say if one hand runs behind the other, and the Progress page graphs it.
+
 ## Version 28: roll and yaw practice, one hand at a time
 - Added a Roll stops drill. Turn the quad with the roll stick, stop it on the mark and keep pitch still.
 - Added a Yaw stops drill. Turn the nose with the yaw stick, stop it on the mark and keep throttle still.

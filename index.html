@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FPV Aim Trainer</title>
-<meta name="claude:search" content="FPV Aim Trainer. A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float nine freestyle tricks, full snaps, tiny centre moves, stick memory, a live quad, coordinated yaw spins and rolls matched to your camera angle, roll and yaw turns that stop on a mark, and a guided warm-up. Says what to fix after each round. Has a preview of every drill, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Looks like a gray handheld radio with an LCD screen, black gimbals and rubber keys. Also: stick trainer, gimbal practice game.">
+<meta name="claude:search" content="FPV Aim Trainer. A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float nine freestyle tricks, full snaps, tiny centre moves, stick memory, a live quad, a two-stick figure eight combo, coordinated yaw spins and rolls matched to your camera angle, roll and yaw turns that stop on a mark, and a guided warm-up. Says what to fix after each round. Has a preview of every drill, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Looks like a gray handheld radio with an LCD screen, black gimbals and rubber keys. Also: stick trainer, gimbal practice game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&family=VT323&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#17150f,#f4efe0);--soft:light-dark(#f3f0e6,#28251d);--dim:light-dark(#5d584a,#b8b09a);--line:light-dark(#d9d3c0,#474231);--yel:light-dark(#f7c600,#e3b500);--on:#17150f;--red:light-dark(#c22a12,#ff7a5e);--case:#1f1c16}
@@ -75,7 +75,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 </style>
 <header class="band">
   <h1><a href="#home"><svg viewBox="7 1 22 16" aria-hidden="true"><circle cx="18" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8.2 8h1.6v2H8.2zM11.4 8H13v2h-1.6zM23 8h1.6v2H23zM26.2 8h1.6v2h-1.6zM17 2h2v1.6h-2zM17 14.4h2V16h-2z" fill="currentColor"/></svg>FPV Aim Trainer</a></h1>
-  <nav aria-label="Sections"><a href="#home">Home</a><a href="#train">Train</a><a href="#warmup">Warm-up</a><a href="#yawroll">Yaw + roll</a><a href="#plan">Plan</a><a href="#hands">Hand drills</a><a href="#progress">Progress</a><a href="#science">Science</a></nav>
+  <nav aria-label="Sections"><a href="#home">Home</a><a href="#train">Train</a><a href="#warmup">Warm-up</a><a href="#yawroll">Yaw + roll</a><a href="#combo">Combo</a><a href="#plan">Plan</a><a href="#hands">Hand drills</a><a href="#progress">Progress</a><a href="#science">Science</a></nav>
 </header>
 
 <main>
@@ -185,6 +185,24 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
     <p>It fits when your view is level, as in forward flight. In a flat hover, a yaw spin needs no roll.</p>
     <p>The amounts assume your yaw and roll rates are the same. If your yaw rate is lower, push yaw further.</p>
     <p>If FPV ANGLE MIX is switched on in Betaflight, the quad adds the second stick for you. Turn that mode off, or do not add it yourself.</p>
+  </div>
+</section>
+
+<section id="combo" hidden>
+  <style>
+  .cb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 44px;align-items:center;margin-top:18px}@media(max-width:820px){.cb{grid-template-columns:minmax(0,1fr)}}
+  .cb svg{width:100%;display:block;background:var(--yel);border-radius:10px}.cb ol{margin:0;padding-left:1.4em}.cb li{padding:6px 0 6px 4px}.cb li::marker{font-weight:700}
+  </style>
+  <div class="band">
+    <h2>Figure eight combo</h2>
+    <p>Both sticks loop together without a stop. Pitch stays pulled back the whole time, and yaw follows about a quarter of a loop behind roll.</p>
+    <div class="yo"><button class="go" data-cb="learn" style="background:var(--yel);color:var(--on);border-color:var(--on)"></button><button data-cb="r">Right stick only</button><button data-cb="l">Left stick only</button><button data-cb="both">Both sticks</button></div>
+    <div class="cb"><svg id="cs" viewBox="0 0 420 212" role="img" aria-label="The path of each stick, with four matching points"></svg>
+    <ol><li>Roll right. The left stick is at the top of its curve.</li><li>Yaw right while roll crosses to the left.</li><li>Roll left. The left stick is back at the top of its curve.</li><li>Yaw left while roll crosses back to the right.</li></ol></div>
+  </div>
+  <div class="band" style="background:var(--soft)">
+    <h2>Speed</h2>
+    <p id="cp"></p>
   </div>
 </section>
 
@@ -552,6 +570,23 @@ const stopper=(ax,n,cue,good)=>({n,a:cue,cue,good,solo:1,mk(L,r){const u=(L-1)/9
    if(lk>lane*70)return`Your ${me} pushes spill ${lk.toFixed(0)}% into ${other}. Slide thumb and index sideways as one piece.`;
    if(a!=null&&b!=null&&Math.abs(a-b)>12)return`Turns to the ${a<b?'right':'left'} are weaker, ${Math.round(Math.min(a,b))}% against ${Math.round(Math.max(a,b))}%. Give that side extra care next round.`;
    return'Clean stops both ways. Try 10% more speed.'}}}});
+/* ---------- figure eight combo: clean shapes, with the order, direction and pace taken from a flight recording that shows both sticks.
+   Right: an even sideways eight with pitch held back. Left: one curve, highest in the middle. Yaw runs a quarter of a loop behind roll. ---------- */
+const LOOP=1.66,wave=(n,p)=>{const w=TAU*p;return n==='Roll'?.6*Math.cos(w):n==='Pitch'?-.4-.2*Math.sin(2*w):n==='Yaw'?.6*Math.sin(w):-.05-.28*Math.sin(w)**2};
+const loopAt=(p,k=1)=>{const m=M(),V={Yaw:wave('Yaw',p)*k,Roll:wave('Roll',p)*k,Pitch:wave('Pitch',p)*k,Throttle:HOV+(wave('Throttle',p)-HOV)*k};return Object.fromEntries(['lx','ly','rx','ry'].map(a=>[a,clamp(V[m[a]],-1,1)]))};
+const pace=L=>.4+.6*(L-1)/7; // level 8 is the speed in the recording
+D.combo={n:'Figure eight combo',a:'Both sticks in one loop',cue:'Follow the paths without a stop. Let the dots ahead pull you round.',good:'Both sticks keep moving. Yaw follows about a quarter of a loop behind roll.',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),slack=lerp(.18,.07,u),per=LOOP/pace(L),pick=t=>cur?.hand||use(Math.floor(t/7.5)),k=()=>A()/lerp(.3,.95,.75),B={l:[0,0],r:[0,0]};let e=0,n=0;const q={};
+  return{follow:1,path:()=>{const z=k();return Array.from({length:97},(_,i)=>loopAt(i/96,z))},
+  at(t){const h=pick(t),z=Math.max(0,t-.4),w=ease(clamp(z/1.2,0,1)),o=loopAt((z/per)%1,k());const tg=['l','r'].map(s=>{const a=rest(s);return{s,x:lerp(a.x,o[s+'x'],w),y:lerp(a.y,o[s+'y'],w),r:rad}}).filter(g=>!h||g.s===h);
+   return{tg,z:t,on:h&&!cur?.hand&&S.side==='turns'?t>1.6&&t%7.5>1.2:t>1.6,seg:h&&!cur?.hand?Math.floor(t/7.5):0,label:`Loop ${Math.floor(z/per)+1}`,sub:'keep both sticks moving.'.replace('both sticks',h?`the ${h==='l'?'left':'right'} stick`:'both sticks')}},
+  hit(g,s,t){for(const f of[0,-.5,.5,-1,1])if(this.at(t+f*slack*spd()).tg.some(q=>q.s===g.s&&inside(q,s)))return true;return false},
+  rec(o,s){if(!o.on)return;for(const g of o.tg){e+=gap(g,s)/o.tg.length;B[g.s][0]+=this.hit(g,s,o.z)?1:0;B[g.s][1]++}n++},
+  look(){const f=h=>track(Object.entries(segs).filter(([k])=>k[0]===h).map(x=>x[1]));q.l=f('l');q.r=f('r');q.all=track(Object.values(segs));q.step=q.l&&q.r&&B.l[1]&&B.r[1]&&Math.min(q.l.gain,q.r.gain)>.35?q.l.lag-q.r.lag:null},
+  data(){this.look();return{lag:q.all&&Math.abs(q.all.lag),step:q.step==null?null:Math.abs(q.step),gap:n?e/n*100:null,l:B.l[1]?B.l[0]/B.l[1]*100:null,r:B.r[1]?B.r[0]/B.r[1]*100:null}},
+  note(){this.look();const p=h=>Math.round(B[h][0]/B[h][1]*100);return(B.l[1]&&B.r[1]?`Left ${p('l')}%, right ${p('r')}%`:`Average gap ${(n?e/n*100:0).toFixed(0)}% of full stick`)+trackNote(q.all)},
+  tip(){if(!B.l[1]||!B.r[1])return trackTip(q.all);if(q.step!=null&&Math.abs(q.step)>90)return`Your ${q.step>0?'left':'right'} hand ran ${(Math.abs(q.step)/1000).toFixed(2)} seconds behind the other. Start its next change sooner.`;
+   const a=B.l[0]/B.l[1],b=B.r[0]/B.r[1];return Math.abs(a-b)>.1?trackTip(a<b?q.l:q.r,`Your ${a<b?'left':'right'} hand`):trackTip(q.all)}}}};
 D.rollstop=stopper('Roll','Roll stops','Push roll, then centre the stick so the quad stops on the mark.','One push, then back to centre just before the mark. Pitch stays at zero.');
 D.yawstop=stopper('Yaw','Yaw stops','Push yaw, then centre the stick so the nose stops on the mark.','One push, then back to centre just before the mark. Throttle stays still.');
 const IDS_=Object.keys(D);
@@ -617,7 +652,7 @@ function drive(o,dt){const th=axOf('Throttle'),want={lx:0,ly:0,rx:0,ry:0};want[t
   for(const k in out)out[k]=clamp(out[k],-1,1);return out}
 
 /* ---------- both sticks live: a resting stick gets its own slow dashed ring, worth 30% ---------- */
-const ALONE={rollstop:1,yawstop:1,coord:1,split:1,shape:1,tiny:1,mem:1,quad:1}; // these already use both hands, or need all your attention
+const ALONE={combo:1,rollstop:1,yawstop:1,coord:1,split:1,shape:1,tiny:1,mem:1,quad:1}; // these already use both hands, or need all your attention
 const both=()=>ALONE[sel]?false:cur?!cur.check&&(cur.both===undefined?!!S.both:!!cur.both):!!S.both;
 function frame(o,z){if(!both())return o;const u=(run.L-1)/9,a=lerp(.05,.24,u),th=axOf('Throttle'),busy=new Set(o.tg.map(g=>g.s));if(o.alt)busy.add(th[0]);
   return{...o,tg:[...o.tg,...['l','r'].filter(h=>!busy.has(h)).map(h=>({s:h,x:a*Math.sin(z*.55+1),y:(h+'y'===th?HOV:0)+a*Math.sin(z*.8),r:lerp(.3,.17,u),soft:1}))]}}
@@ -640,14 +675,14 @@ function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=ru
   if(cur.blind)tip='No-look rounds test feel. Compare this with your normal score.';
   else if(cur.warm)tip='';
   else if(cur.check)tip='Cold test done. No tips here, so every test day is the same.';
-  if(!cur.check&&!cur.blind&&!cur.warm&&used){if(p>=75&&L<10){if(sel==='hop'&&S.size>100)lvl='Good enough to level up, once you do it at 100% ring size.';else if(S.speed>=100){S.lv[sel]=L+1;lvl=`Level ${L} to ${L+1}.`}else lvl=`Good enough to level up, once you do it at 100% speed.`}else if(p<50&&L>1){S.lv[sel]=L-1;lvl=`Level ${L} to ${L-1}, to keep it useful.`}else lvl=`Level ${L} stays.`}
+  if(!cur.check&&!cur.blind&&!cur.warm&&!cur.hand&&used){if(p>=75&&L<10){if(sel==='hop'&&S.size>100)lvl='Good enough to level up, once you do it at 100% ring size.';else if(S.speed>=100){S.lv[sel]=L+1;lvl=`Level ${L} to ${L+1}.`}else lvl=`Good enough to level up, once you do it at 100% speed.`}else if(p<50&&L>1){S.lv[sel]=L-1;lvl=`Level ${L} to ${L-1}, to keep it useful.`}else lvl=`Level ${L} stays.`}
   if(session){session.n++;if(cur.check){session.c[sel]=p;if(sel==='hold')session.c.wob=+run.val().toFixed(2)}}
   mode='rest';left=REST(cur);
   if(used){const was=today();S.day={k:dayKey(),s:was+LEN(cur)};const m=S.day.s;if(sel==='hold'&&run.q)S.tr=S.tr?S.tr*.8+run.q.sh*.2:run.q.sh;
     streak+=LEN(cur);if(streak>=300&&qi<Q.length-1){streak=0;left=30;brk='Longer break: let go of the sticks.'}
     for(const[q,w]of[[1200,'20 minutes of stick time today. Take a couple of minutes off.'],[2400,'About 40 minutes of stick time today. That is a sensible place to stop.']])if(was<q&&m>=q)brk=w;
     const num={};if(!cur.warm)for(const[k,v]of Object.entries(run.data?.()||{}))if(Number.isFinite(v))num[k]=+v.toFixed(2);
-    S.hist.push({t:Date.now(),d:sel,p,l:L,s:cur.check?100:S.speed,n:LEN(cur),...(cur.check?{k:'c'}:cur.blind?{k:'b'}:cur.warm?{k:'w'}:{}),...(one()&&!D[sel].solo?{o:1}:{}),m:num});S.hist=S.hist.slice(-KEEP);
+    S.hist.push({t:Date.now(),d:sel,p,l:L,s:cur.check?100:S.speed,n:LEN(cur),...(cur.check?{k:'c'}:cur.blind?{k:'b'}:cur.warm?{k:'w'}:{}),...((one()&&!D[sel].solo)||cur.hand?{o:1}:{}),m:num});S.hist=S.hist.slice(-KEEP);
     rounds.push({p,L});const same=rounds.filter(x=>x.L===L);if(!session&&!brk&&same.length>3&&Math.max(...same.slice(-2).map(x=>x.p))<=Math.max(...same.map(x=>x.p))-15)brk='Your scores are sliding. This is a good place to stop.';save()}
   scores.push(p);msg={p,note,lvl,tip,brk};if(qi===Q.length-1&&!session)left=0;paint()}
 function finish(){const s=session,ok=s&&used&&s.n>=8;if(ok){S.log.push({v:3,id:s.id,w:s.w,c:s.c,n:s.n});save()}
@@ -686,6 +721,7 @@ function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,
     g2.strokeStyle='#5a5443';g2.lineWidth=1;g2.beginPath();g2.moveTo(c-k,d);g2.lineTo(c+k,d);g2.moveTo(c,d-k);g2.lineTo(c,d+k);for(let i=-4;i<=4;i++){const q=i*k/4;g2.moveTo(c+q,d-4);g2.lineTo(c+q,d+4);g2.moveTo(c-4,d+q);g2.lineTo(c+4,d+q)}g2.stroke();
     g2.fillStyle='#17150f';g2.font=font(clamp(sz*.05,13,16));g2.textAlign='center';g2.fillText(`${m[h+'y']} up and down, ${m[h+'x'].toLowerCase()} across`,c,sz+21,sz)}
   if(slid>0&&!run?.zoom&&!out?.craft)for(const h of['l','r']){const[c,d]=cen(h);g2.globalAlpha=Math.min(1,slid*2);g2.setLineDash([7,7]);g2.strokeStyle='#fff';g2.lineWidth=2;circ(c,d,(cur?.check?TEST:amp())*k);g2.stroke();g2.setLineDash([]);g2.globalAlpha=1}
+  if(run?.path&&out){const P=run.path();for(const h of new Set(out.tg.map(q=>q.s))){g2.strokeStyle='#8d8878';g2.lineWidth=2;g2.beginPath();P.forEach((p,i)=>{const[x,y]=px(h,p[h+'x'],p[h+'y']);i?g2.lineTo(x,y):g2.moveTo(x,y)});g2.stroke()}}
   if(run?.lap)for(let h=0;h<2;h++){g2.strokeStyle='#8d8878';g2.lineWidth=2;g2.beginPath();for(let i=0;i<=160;i++){const o=run.at(i/160*run.lap*.9999).tg[h],[x,y]=px(o.s,o.x,o.y);i?g2.lineTo(x,y):g2.moveTo(x,y)}g2.stroke()}
   if(run?.at&&out&&!cur?.check)for(const f of[.25,.5,.75,1]){const a=f*ahead(),o=run.at(tt+a*spd());if(o.on)for(const q of o.tg){const[x,y]=px(q.s,q.x,q.y);g2.fillStyle='#fff';g2.globalAlpha=1-f*.7;circ(x,y,sz*.011);g2.fill()}g2.globalAlpha=1}
   const kz=k*(run?.zoom||1);
@@ -731,7 +767,7 @@ function hud(){const d=D[sel];let v='',c=d.cue;
   const r=radioMsg(1);if($('rtxt').textContent!==r){$('rtxt').textContent=r;paint()}}
 const radioMsg=onTrain=>pad?(S.cal[pad.id]?`Radio ready: ${nameOf(pad.id)}`:`Found ${nameOf(pad.id)}. Set up its sticks before you start.`):S.radio&&!padErr?'The radio you picked is not showing. Plug it in and move a stick, or pick another in Settings'+(onTrain?'.':' on the Train page.'):padErr?'This window blocks USB radios. Use the downloaded file version in Chrome or Edge.':'No radio yet. Plug it in by USB, choose USB Joystick (HID), and push a stick to a corner.'+(onTrain?' You can drag the sticks here to try it.':'');
 function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
-  $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':(run||mode==='live'||mode==='done')&&!d.wm?`, level ${cur?.check?4:lev(sel)}`:'');
+  $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':cur?.hand?`, ${cur.hand==='l'?'left':'right'} stick`:(run||mode==='live'||mode==='done')&&!d.wm?`, level ${cur?.check?4:lev(sel)}`:'');
   for(const i of['sess','one'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
   $('set').hidden=!S.opt;$('shide').textContent=S.opt?'Close settings':'Settings';$('shide').setAttribute('aria-expanded',!!S.opt);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);
   $('ssum').textContent=S.opt||cur?.check?'':[S.reach!==DEF.reach&&sel!=='float'&&!d.solo&&`distance ${S.reach}%`,S.speed!==DEF.speed&&`speed ${S.speed}%`,sel==='hop'&&S.size!==DEF.size&&`ring size ${S.size}%`,S.len!==DEF.len&&`${clock(S.len)} rounds`,!S.both&&!d.wm&&!d.solo&&'one stick'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase());{const fix=!!cur?.check;$('reachw').hidden=sel==='float'||!!d.solo;$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','speed','len','size'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm||!!d.solo;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!d.solo||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('mvw').hidden=$('cmw').hidden=busy||sel!=='coord';$('move').value=S.move;document.querySelectorAll('.cam').forEach(e=>e.value=S.cam);$('trick').value=S.trick;$('rset').hidden=$('sreset').hidden=busy;$('ft').hidden=!pad;document.querySelector('#radio [data-setup]').hidden=busy||!pad||!!S.cal[pad.id];
@@ -786,6 +822,7 @@ const tests=()=>S.log.filter(l=>l.v===3); // older tests showed the live score a
 const METRIC={ // name, unit, decimals, what is better
  lag:['Timing error','ms',0,'Lower is better. How far behind or ahead of the ring you ran.'],gap:['Average gap','% of full stick',1,'Lower is better. How far your stick was from the ring.'],
  sec:['Time per ring','s',2,'Lower is better.'],out:['Time to reach the ring','s',2,'Lower is better.'],bits:['Speed and accuracy together','bits per second',1,'Higher is better.'],line:['Off the line','% of full stick',1,'Lower is better. How much your flicks curve.'],
+ step:['One hand behind the other','ms',0,'Lower is better. How far one hand runs behind the other.'],
  over:['Past the mark','degrees',0,'Lower is better. How far you turned too far before stopping.'],turn:['Time per turn','s',2,'Lower is better.'],
  mix:['Second stick mix','% of full stick',1,'Lower is better. How far the second stick was from the amount your camera angle needs.'],
  leak:['Leak into the other axis','% of full stick',1,'Lower is better.'],miss:['Stick memory miss','% of full stick',1,'Lower is better. How far off you were with everything hidden.'],best:['Longest float','s',1,'Higher is better.'],
@@ -868,6 +905,13 @@ function sim(){if(!SIDES.includes(S.simt))S.simt=SIDES[0];$('simt').value=S.simt
   $('simn').textContent=l.length?`${y} clean out of ${l.length===20?'your last 20':l.length}`:'No tries marked yet';$('simh').textContent=l.length<20?`${20-l.length} more for a full 20. Aim for 16 clean.`:y>=16?'16 or more. That meets one pilot guide’s bar for trying it outdoors. Go high, and stay away from people.':`${16-y} short of 16. Keep it in the simulator.`;$('simu').disabled=!a.length}
 $('simt').replaceChildren(...SIDES.map(n=>new Option(n,n)));$('simt').onchange=e=>{S.simt=e.target.value;save();sim()};
 const mark=v=>{S.sim={...S.sim,[S.simt]:[...(S.sim[S.simt]||[]),v].slice(-40)};save();sim()};$('simy').onclick=()=>mark(1);$('simx').onclick=()=>mark(0);$('simu').onclick=()=>{S.sim={...S.sim,[S.simt]:(S.sim[S.simt]||[]).slice(0,-1)};save();sim()};
+/* ---------- combo page ---------- */
+const LEARN=()=>['r','l',0,'r','l',0,0].map(hand=>hand?{id:'combo',hand}:{id:'combo'}),cbP=(h,o)=>[(h?315:105)+o[(h?'r':'l')+'x']*125,96-o[(h?'r':'l')+'y']*125];
+function combo(){$('cs').innerHTML=[0,1].map(h=>{const x=h?315:105,pt=i=>cbP(h,loopAt(i)).map(v=>v.toFixed(1)).join(' '),m=M(),k=h?'r':'l';
+  return`<rect x="${x-98}" y="8" width="196" height="196" rx="16" fill="#1f1c16"/><path d="M${x-88} 96h176M${x} 18v160" stroke="#5a5443"/><path d="M${Array.from({length:97},(_,i)=>pt(i/96)).join('L')}Z" fill="none" stroke="#f7c600" stroke-width="4" stroke-linejoin="round"/>${[0,1,2,3].reduce((g,i)=>{const[a,b]=cbP(h,loopAt(i/4)),q=g.find(z=>hyp(z.a-a,z.b-b)<12);q?q.n+=', '+(i+1):g.push({a,b,n:''+(i+1)});return g},[]).map(({a,b,n})=>{const w=n.length>1?40:20;return`<rect x="${(a-w/2).toFixed(1)}" y="${(b-10).toFixed(1)}" width="${w}" height="20" rx="10" fill="#f7c600"/><text x="${a.toFixed(1)}" y="${(b+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#17150f">${n}</text>`}).join('')}<circle id="cd${h}" r="7" fill="#fff" stroke="#17150f" stroke-width="2"/><text x="${x}" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${m[k+'y']} and ${m[k+'x'].toLowerCase()}</text>`}).join('');
+  const L=lev('combo');document.querySelector('[data-cb=learn]').textContent=`Learn it step by step, about ${mins(LEARN())} minutes`;
+  $('cp').textContent=`You are on level ${L}: ${(LOOP/pace(L)).toFixed(1)} seconds a loop, ${Math.round(pace(L)*100)}% of full speed. Level 8 is the speed in your recording, about ${LOOP.toFixed(1)} seconds a loop.`;comboDots(0)}
+function comboDots(n){const o=loopAt(calm?0:n/1000/(LOOP*2)%1);for(const h of[0,1]){const[x,y]=cbP(h,o),c=$('cd'+h);c.setAttribute('cx',x);c.setAttribute('cy',y)}}
 const YR=[
  ['spin','Yaw spin: both sticks the same way','To spin right, push yaw right and roll right. The horizon stays level.','Start yaw spins'],
  ['roll','Roll: sticks go opposite ways','To roll right, push roll right and yaw left. The spot you aim at stays in the middle.','Start rolls'],
@@ -900,9 +944,9 @@ function home(){const l=lastOne(),w=week(),q=build(w,S.log.length),R=S.hist.filt
    l?[D[l.d].n,`Your last drill. Level ${lev(l.d)}, ${l.p}% last time.`,'Play it again',{again:l.d}]:[D.hop.n,'A good first drill. Flick to each ring as it pops up, for 30 seconds.','Try one round',{again:'hop'}],
    ['Planned session',`Week ${w}: ${WEEKS[w-1].n.toLowerCase()}. About ${mins(q)} minutes.`,'Start session',{go:''}]].map(([t,p,b,d])=>{const e=el('div'),a=el('div'),c=el('button','',b);Object.assign(c.dataset,d);a.append(el('h3','',t),el('p','',p));e.append(a,c);return e}));
   $('hprog').hidden=!R.length;$('hpt').textContent=R.length?`${Math.round(mean(R.map(x=>x.p)))}% average over your last ${R.length===1?'round':R.length+' rounds'}.${today()?` ${span(Math.max(60,today()))} of stick time today.`:''}`:''}
-const VIEWS=['home','train','warmup','yawroll','plan','hands','progress','science'];
+const VIEWS=['home','train','warmup','yawroll','combo','plan','hands','progress','science'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home',was=$('train').hidden;if(v!=='train'&&['count','run','rest'].includes(mode)){paused=true;paint()}
-  for(const i of VIEWS)$(i).hidden=i!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'||v==='plan')refresh();if(v==='plan')sim();if(v==='yawroll')yawroll();if(v==='home')home();if(v==='train'&&was&&mode==='live'&&!calm)preview()}
+  for(const i of VIEWS)$(i).hidden=i!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'||v==='plan')refresh();if(v==='plan')sim();if(v==='yawroll')yawroll();if(v==='combo')combo();if(v==='home')home();if(v==='train'&&was&&mode==='live'&&!calm)preview()}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.flip)flip(b.dataset.flip);
@@ -911,6 +955,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.d){sel=b.dataset.d;preview()}
   else if(b.dataset.w){S.wk=+b.dataset.w;save();refresh()}
   else if('warm'in b.dataset){location.hash='train';route();if(!D[sel].wm)back=sel;begin(warmup(b.dataset.warm),false)}
+  else if(b.dataset.cb){const k=b.dataset.cb;location.hash='train';route();sel='combo';k==='both'?solo(ROUNDS):begin(k==='learn'?LEARN():Array(3).fill({id:'combo',hand:k}),false)}
   else if(b.dataset.yr){const k=b.dataset.yr;location.hash='train';route();if(k==='focus'){begin(FOCUS(),false);return}if(D[k]){sel=k;solo(ROUNDS);return}sel='coord';if(k!=='all'){S.move=k;save();solo(ROUNDS)}else begin(['spin','roll','blend','mix'].map(move=>({id:'coord',move})),false)}
   else if(b.id==='auto'){S.wk=0;save();refresh()}
   else if('go'in b.dataset){location.hash='train';route();begin(build(week(),S.log.length),true)}});
@@ -937,7 +982,7 @@ const at=e=>{const r=cv.getBoundingClientRect(),p=ptr[e.pointerId],c=cen(p.s),k=
 cv.addEventListener('pointerdown',e=>{if(pad)return;if(mode==='ex'||mode==='done')live();const r=cv.getBoundingClientRect();ptr[e.pointerId]={s:e.clientX-r.left<W/2?'l':'r'};try{cv.setPointerCapture(e.pointerId)}catch{}at(e)});
 cv.addEventListener('pointermove',e=>{if(ptr[e.pointerId])at(e)});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>delete ptr[e.pointerId]);
 
-let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1e3||0);prev=n;tick(dt);dstep(dt);if(!$('train').hidden)draw();else if(!$('home').hidden)sticks(n);else if(!calm&&!$('warmup').hidden)for(const c of wdots){const k=c.dataset.k,[x,y]=wpt(k,(n/1e3%WARM[k][2])/WARM[k][2],+c.dataset.h);c.setAttribute('cx',x);c.setAttribute('cy',y)}requestAnimationFrame(loop)}
+let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1e3||0);prev=n;tick(dt);dstep(dt);if(!$('train').hidden)draw();else if(!$('home').hidden)sticks(n);else if(!$('combo').hidden)comboDots(n);else if(!calm&&!$('warmup').hidden)for(const c of wdots){const k=c.dataset.k,[x,y]=wpt(k,(n/1e3%WARM[k][2])/WARM[k][2],+c.dataset.h);c.setAttribute('cx',x);c.setAttribute('cy',y)}requestAnimationFrame(loop)}
 let pw=0;const ro2=new ResizeObserver(()=>{const w=$('progress').clientWidth;if(!$('progress').hidden&&w!==pw){pw=w;prog()}});ro2.observe($('progress'));
 size();if(calm)live();else preview();refresh();route();requestAnimationFrame(loop);cloud();
 }
