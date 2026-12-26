@@ -112,6 +112,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
         <div class="ctl">
           <button class="go" id="sess">Start session</button>
           <button id="one">One round</button>
+          <button id="find">Find my level</button>
           <button id="pause" hidden>Pause</button>
           <button id="skip" hidden>Skip rest</button>
           <button id="stop" hidden>Stop</button>
@@ -283,6 +284,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
   </div>
   <div class="band">
     <h2>Drill levels right now</h2>
+    <div class="yo"><button id="findall"></button></div>
     <div class="rows" id="lv" style="max-width:760px"></div>
     <p id="saved" style="color:var(--dim)"></p>
     <div class="ctl"><button id="wipe">Erase my progress</button></div>
@@ -331,7 +333,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved state ---------- */
 const KEY='pinch-trainer-1';
-let S={opt:0,cam:30,move:'mix',hist:[],size:100,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
+let S={found:{},opt:0,cam:30,move:'mix',hist:[],size:100,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const KEEP=800; // rounds kept for the graphs
 let doc=null,saveT,where='in this browser only';
@@ -356,7 +358,7 @@ const flip=n=>{if(!pad)return;const k=axOf(n),f=S.flip[pad.id]={...S.flip[pad.id
 /* ---------- ring distance: A is how far out the rings go, 1 = stick at its end stop ---------- */
 const amp=()=>lerp(.3,.95,clamp(S.reach,0,100)/100),TEST=.78;
 /* ---------- speed: the drill clock (tt) runs this much faster than real time; cold tests always run at 1 ---------- */
-const spd=()=>cur?.check?1:clamp(S.speed,50,200)/100;
+const spd=()=>cur?.check||cur?.find?1:clamp(S.speed,50,200)/100;
 
 /* ---------- drills ---------- */
 const HOV=-.3;
@@ -413,7 +415,7 @@ hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then mak
   tip(){const q=this.q;const usual=Math.max(S.tr,.15);return S.tr&&q.sh>usual*1.4?`Your fast shake is ${q.sh>usual*2?'more than double':Math.round(q.sh/usual*100-100)+'% above'} your usual. Shake your hands out or take a break.`:q.off<1.5&&q.dr<1.5?'Very steady. Now do the same with a lighter thumb.':q.off>q.dr?`You parked ${q.off.toFixed(0)}% off centre. Move to the middle of the ring first, then hold.`:'The stick crept while you held it. Check the gap around the dot once a second.'}}}},
 hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Flick to the ring. It pops as soon as you land, and the next one is already waiting.',
  good:'One fast move, then a clean stop. No circling the ring.',
- mk(L,r,A){const two=both(),u=(L-1)/9,base=lerp(.14,.055,u),rad=()=>Math.min(base*S.size/100,A()*.45),lim=lerp(1.9,.8,u)*(two?1.5:1),land=.07;let n=0,hit=0,tot=0,bits=0,mt=0,over=0;const jk=[],B={l:[0,0,0,0],r:[0,0,0,0]};
+ mk(L,r,A){const two=both(),u=(L-1)/9,base=lerp(.14,.055,u),rad=()=>Math.min(base*(cur?.find?100:S.size)/100,A()*.45),lim=lerp(1.9,.8,u)*(two?1.5:1),land=.07;let n=0,hit=0,tot=0,bits=0,mt=0,over=0;const jk=[],B={l:[0,0,0,0],r:[0,0,0,0]};
   // one lane of rings. With both sticks live there are two, and neither waits for the other
   const lane=fix=>{let g,age=0,dw=0,path=[];
    const caught=()=>{const a=path[0],dx=g.x-a[1],dy=g.y-a[2],d=hyp(dx,dy)||1;if(path.some(p=>((p[1]-a[1])*dx+(p[2]-a[2])*dy)/d>d+rad()))over++;const j=jerkiness(path);if(j)jk.push(j)};
@@ -672,9 +674,21 @@ function preview(){mode='ex';const L=D[sel].wm?6:lev(sel);run=D[sel].mk(L,seeded
 function live(){if(D[sel].wm||cur?.warm)sel=back;mode='live';run=null;out=null;trail=[];Q=[];cur=null;session=null;paused=false;paint()}
 function begin(q,isSess){if(pad&&!S.cal[pad.id]){openSetup();return}
   Q=q;qi=-1;scores=[];rounds=[];streak=0;used=!!pad;session=isSess?{id:Date.now(),w:week(),c:{},n:0}:null;next()}
-function next(){qi++;if(qi>=Q.length)return finish();cur=Q[qi];cur.len=LEN(cur);sel=cur.id;const L=cur.check?4:cur.warm?Math.max(1,lev(sel)-2):lev(sel);run=D[sel].mk(L,cur.check?seeded(S.log.length*7+qi+3):Math.random,cur.check?()=>TEST:amp);run.L=L;mode='count';left=3;lastBeep=4;fresh();paint()}
+function next(){qi++;if(qi>=Q.length)return finish();cur=Q[qi];cur.len=LEN(cur);sel=cur.id;const L=cur.check?4:cur.find?cur.L:cur.warm?Math.max(1,lev(sel)-2):lev(sel);run=D[sel].mk(L,cur.check?seeded(S.log.length*7+qi+3):Math.random,cur.check?()=>TEST:amp);run.L=L;mode='count';left=cur.k>1?2:3;lastBeep=4;fresh();paint()}
 let msg='',scores=[];
-function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=run.L;if(!pad)used=false;let lvl='',tip=run.tip?.()||'',brk='';
+/* ---------- level test: short bursts, harder after a pass and easier after a miss, until the highest level you can pass is found ---------- */
+const PASS=65,PARTS=4,testOf=id=>({id,find:1,L:id==='quad'?3:5,lo:0,hi:11,k:1,trick:0,move:'mix',len:{hold:11,trace:12,hop:12,snap:12,combo:12,mem:26}[id]||15});
+const testMins=q=>Math.max(1,Math.round(q.reduce((a,x)=>a+3.2*(x.len+2)+9,0)/60));
+const untested=()=>IDS.filter(i=>!S.found[i]);
+function endTest(){beep(520,.18);const c=cur,p=pct(),ok=p>=PASS,lo=ok?c.L:c.lo,hi=ok?c.hi:c.L;if(!pad)used=false;let brk='';
+  if(used){S.day={k:dayKey(),s:today()+c.len};streak+=c.len}
+  if(hi-lo>1&&c.k<PARTS){const jump=ok?p>92?3:p>78?2:1:p<30?-3:p<50?-2:-1;Q.splice(qi+1,0,{...c,L:clamp(c.L+jump,lo+1,hi-1),lo,hi,k:c.k+1});save();next();return}
+  const L=Math.max(1,lo),was=lev(sel),had=S.lv[sel];if(used){S.lv[sel]=L;S.found[sel]=Date.now()}save();
+  if(streak>=240&&qi<Q.length-1){streak=0;brk='Longer break: let go of the sticks.'}
+  mode='rest';left=qi===Q.length-1?0:brk?25:7;scores.push(L);
+  msg={found:L,p:Math.round(p),note:'',lvl:used?`Your starting level for ${D[sel].n}${had&&was!==L?`. It was ${was}`:''}.`:`This looks like your level for ${D[sel].n}. Set up a radio to save it.`,brk,
+   tip:lo<1?'Level 1 was still a stretch. Lower the speed in Settings until it feels steady.':L===10?'You passed the hardest level. Raise the speed in Settings for more.':''};paint()}
+function endRound(){if(cur.find)return endTest();beep(520,.18);const p=Math.round(pct()),note=run.note(),L=run.L;if(!pad)used=false;let lvl='',tip=run.tip?.()||'',brk='';
   if(cur.blind)tip='No-look rounds test feel. Compare this with your normal score.';
   else if(cur.warm)tip='';
   else if(cur.check)tip='Cold test done. No tips here, so every test day is the same.';
@@ -689,7 +703,7 @@ function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=ru
     rounds.push({p,L});const same=rounds.filter(x=>x.L===L);if(!session&&!brk&&same.length>3&&Math.max(...same.slice(-2).map(x=>x.p))<=Math.max(...same.map(x=>x.p))-15)brk='Your scores are sliding. This is a good place to stop.';save()}
   scores.push(p);msg={p,note,lvl,tip,brk};if(qi===Q.length-1&&!session)left=0;paint()}
 function finish(){const s=session,ok=s&&used&&s.n>=8;if(ok){S.log.push({v:3,id:s.id,w:s.w,c:s.c,n:s.n});save()}
-  const d=S.log.length;mode='done';msg={...msg,end:s?(ok?`Session ${d} saved. Now fly it: ${WEEKS[s.w-1].f.replace('Fly after: ','')}`:'Session over. Only full planned sessions on a set-up radio are saved.'):(cur?.warm?'Warmed up. Go fly.':scores.length>1?`${scores.length} rounds${new Set(Q.map(x=>x.id)).size>1?'':' of '+D[sel].n} done: ${scores.map(x=>x+'%').join(', ')}.`:'Round done.')+(used?'':' Mouse and touch rounds are for trying things out and are not saved.')};
+  const d=S.log.length;mode='done';msg={...msg,end:msg.found?(scores.length>1?`${scores.length} drills tested.${used?' Their levels are in the list.':''}`:used?'Press Start session to train at it.':''):s?(ok?`Session ${d} saved. Now fly it: ${WEEKS[s.w-1].f.replace('Fly after: ','')}`:'Session over. Only full planned sessions on a set-up radio are saved.'):(cur?.warm?'Warmed up. Go fly.':scores.length>1?`${scores.length} rounds${new Set(Q.map(x=>x.id)).size>1?'':' of '+D[sel].n} done: ${scores.map(x=>x+'%').join(', ')}.`:'Round done.')+(used?'':' Mouse and touch rounds are for trying things out and are not saved.')};
   if(cur?.warm){msg.warm=1;sel=back}session=null;run=null;cur=null;Q=[];refresh()}
 function stopAll(){if(session&&session.n>=8)finish();else live();refresh()}
 
@@ -757,21 +771,22 @@ function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,
 /* ---------- text ---------- */
 let lastTxt='',lastOver='';
 function hud(){const d=D[sel];let v='',c=d.cue;
-  if(mode==='run'||mode==='ex'){if(mode==='run')v=(run?.lap?`Lap ${out?.laps||1}  ·  `:cur?.check?'':`${Math.round(pct())}%  ·  `)+clock(Math.max(0,Math.ceil(LEN(cur)-t)));if(out?.label)c=out.label+(out.sub?': '+out.sub:'.')}
+  if(mode==='run'||mode==='ex'){if(mode==='run')v=(run?.lap?`Lap ${out?.laps||1}  ·  `:cur?.check?'':cur?.find?`Level ${cur.L}  ·  `:`${Math.round(pct())}%  ·  `)+clock(Math.max(0,Math.ceil(LEN(cur)-t)));if(out?.label)c=out.label+(out.sub?': '+out.sub:'.')}
   if(mode==='ex')c='Preview. '+(out?.label?c:d.good);
-  const fix=(mode==='rest'||mode==='done')&&msg.tip;if(fix)c=(cur?.check||cur?.blind||/^(Cold|No-look|Very steady|Clean stops|Clean round|Nicely|Timing|On your \w+ hand: (Timing|Clean)|Very little)/.test(fix)?'':'Fix next: ')+fix;$('cue').classList.toggle('fix',!!fix);
+  const fix=(mode==='rest'||mode==='done')&&msg.tip;if(fix)c=(msg.found||cur?.check||cur?.blind||/^(Cold|No-look|Very steady|Clean stops|Clean round|Nicely|Timing|On your \w+ hand: (Timing|Clean)|Very little)/.test(fix)?'':'Fix next: ')+fix;$('cue').classList.toggle('fix',!!fix);
   if(v+c!==lastTxt){lastTxt=v+c;$('live').textContent=v;$('cue').textContent=c}
   let o='';if(paused)o='<b>Paused</b>';
-  else if(mode==='count')o=`<b>${Math.max(1,Math.ceil(left))}</b><span>${cur.check?'Cold test: ':cur.warm?'Warm-up: ':''}${d.n}${cur.blind?', no-look':''}</span><span>${d.cue}</span>`;
+  else if(mode==='count')o=`<b>${Math.max(1,Math.ceil(left))}</b><span>${cur.find?`Level test, part ${cur.k}: `:cur.check?'Cold test: ':cur.warm?'Warm-up: ':''}${d.n}${cur.blind?', no-look':''}</span><span>${cur.find&&cur.k>1?`Now trying level ${cur.L}.`:d.cue}</span>`;
   else if((mode==='rest'&&cur?.warm)||(mode==='done'&&msg.warm)){const n=Q[qi+1];o=mode==='done'?`<b>Warm</b><span>${msg.end}</span>`:n?`<b>${Math.ceil(left)}</b><span>Next: ${D[n.id].n}</span>`:''}
+  else if(msg.found&&(mode==='rest'||mode==='done')){const n=mode==='rest'&&Q[qi+1];o=`<b>Level ${msg.found}</b><span>${msg.lvl}</span>${n?`<span>${msg.brk||''} Next in ${Math.ceil(left)}: ${D[n.id].n}. ${Q.length-qi-1} to go.</span>`:`<span>${msg.end||''}</span>`}`}
   else if(mode==='rest'){const n=Q[qi+1];o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span>${n?`<span>${msg.brk||'Let go of the sticks.'} Next in ${Math.ceil(left)}: ${D[n.id].n}</span>`:''}`}
   else if(mode==='done')o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span><span>${msg.end} ${msg.brk||''}</span>`;
   if(o!==lastOver){lastOver=o;$('over').hidden=!o;$('over').innerHTML=o}
   const r=radioMsg(1);if($('rtxt').textContent!==r){$('rtxt').textContent=r;paint()}}
 const radioMsg=onTrain=>pad?(S.cal[pad.id]?`Radio ready: ${nameOf(pad.id)}`:`Found ${nameOf(pad.id)}. Set up its sticks before you start.`):S.radio&&!padErr?'The radio you picked is not showing. Plug it in and move a stick, or pick another in Settings'+(onTrain?'.':' on the Train page.'):padErr?'This window blocks USB radios. Use the downloaded file version in Chrome or Edge.':'No radio yet. Plug it in by USB, choose USB Joystick (HID), and push a stick to a corner.'+(onTrain?' You can drag the sticks here to try it.':'');
 function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
-  $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':cur?.hand?`, ${cur.hand==='l'?'left':'right'} stick`:(run||mode==='live'||mode==='done')&&!d.wm?`, level ${cur?.check?4:lev(sel)}`:'');
-  for(const i of['sess','one'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
+  $('name').textContent=d.n+(cur?.find?', level test':cur?.check?', cold test':cur?.warm?', warm-up':cur?.hand?`, ${cur.hand==='l'?'left':'right'} stick`:(run||mode==='live'||mode==='done')&&!d.wm?`, level ${cur?.check?4:lev(sel)}`:'');
+  for(const i of['sess','one'])$(i).hidden=busy;$('find').hidden=busy||!!d.wm;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
   $('set').hidden=!S.opt;$('shide').textContent=S.opt?'Close settings':'Settings';$('shide').setAttribute('aria-expanded',!!S.opt);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);
   $('ssum').textContent=S.opt||cur?.check?'':[S.reach!==DEF.reach&&sel!=='float'&&!d.solo&&`distance ${S.reach}%`,S.speed!==DEF.speed&&`speed ${S.speed}%`,sel==='hop'&&S.size!==DEF.size&&`ring size ${S.size}%`,S.len!==DEF.len&&`${clock(S.len)} rounds`,!S.both&&!d.wm&&!d.solo&&'one stick'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase());{const fix=!!cur?.check;$('reachw').hidden=sel==='float'||!!d.solo;$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','speed','len','size'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm||!!d.solo;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!d.solo||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('mvw').hidden=$('cmw').hidden=busy||sel!=='coord';$('move').value=S.move;document.querySelectorAll('.cam').forEach(e=>e.value=S.cam);$('trick').value=S.trick;$('rset').hidden=$('sreset').hidden=busy;$('ft').hidden=!pad;document.querySelector('#radio [data-setup]').hidden=busy||!pad||!!S.cal[pad.id];
   $('list').innerHTML='<h3>Drills and your level</h3>'+IDS.map(i=>`<button data-d="${i}" aria-label="${D[i].n}, level ${lev(i)}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>${lev(i)}</i></button>`).join('');}
@@ -941,15 +956,17 @@ function sticks(n){const p=pad?st:calm?{lx:0,ly:HOV,rx:0,ry:0}:(z=>({lx:Math.sin
   for(const h of[0,1]){const c=h?320:100,k=h?'r':'l',x=c+p[k+'x']*74,y=100-p[k+'y']*74;$('hc'+h).setAttribute('cx',x);$('hc'+h).setAttribute('cy',y);$('hl'+h).setAttribute('d',`M${lerp(c,x,.2)} ${lerp(100,y,.2)}L${x} ${y}`)}
   const m=pad&&S.cal[pad.id]?`${nameOf(pad.id)} is ready. Move your sticks to check.`:radioMsg();if($('hrad').textContent!==m)$('hrad').textContent=m;document.querySelector('#home [data-setup]').hidden=!pad||!!S.cal[pad.id]}
 const lastOne=()=>[...S.hist].reverse().find(x=>!x.k&&D[x.d]);
+const findAll=()=>{$('findall').textContent=`Test all ${IDS.length} drills, about ${testMins(IDS.map(testOf))} minutes`};
 function home(){const l=lastOne(),w=week(),q=build(w,S.log.length),R=S.hist.filter(x=>!x.k).slice(-10);
-  $('ways').replaceChildren(...[
+  const U=untested(),uq=U.map(testOf);$('ways').replaceChildren(...[
+   ...(U.length?[['Find your levels',U.length===IDS.length?`A short test for each drill sets the right speed and difficulty. About ${testMins(uq)} minutes for all ${IDS.length}. You can stop and carry on later.`:`${IDS.length-U.length} of ${IDS.length} drills tested. About ${testMins(uq)} minutes left.`,U.length===IDS.length?'Start the test':'Carry on',{find:'rest'}]]:[]),
    ['Warm up','Easy moves for both hands. About 2 minutes.','Start warm-up',{warm:'quick'}],
    l?[D[l.d].n,`Your last drill. Level ${lev(l.d)}, ${l.p}% last time.`,'Play it again',{again:l.d}]:[D.hop.n,'A good first drill. Flick to each ring as it pops up, for 30 seconds.','Try one round',{again:'hop'}],
    ['Planned session',`Week ${w}: ${WEEKS[w-1].n.toLowerCase()}. About ${mins(q)} minutes.`,'Start session',{go:''}]].map(([t,p,b,d])=>{const e=el('div'),a=el('div'),c=el('button','',b);Object.assign(c.dataset,d);a.append(el('h3','',t),el('p','',p));e.append(a,c);return e}));
   $('hprog').hidden=!R.length;$('hpt').textContent=R.length?`${Math.round(mean(R.map(x=>x.p)))}% average over your last ${R.length===1?'round':R.length+' rounds'}.${today()?` ${span(Math.max(60,today()))} of stick time today.`:''}`:''}
 const VIEWS=['home','train','warmup','yawroll','combo','plan','hands','progress','science'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home',was=$('train').hidden;if(v!=='train'&&['count','run','rest'].includes(mode)){paused=true;paint()}
-  for(const i of VIEWS)$(i).hidden=i!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'||v==='plan')refresh();if(v==='plan')sim();if(v==='yawroll')yawroll();if(v==='combo')combo();if(v==='home')home();if(v==='train'&&was&&mode==='live'&&!calm)preview()}
+  for(const i of VIEWS)$(i).hidden=i!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'||v==='plan')refresh();if(v==='plan')sim();if(v==='yawroll')yawroll();if(v==='combo')combo();if(v==='progress')findAll();if(v==='home')home();if(v==='train'&&was&&mode==='live'&&!calm)preview()}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.flip)flip(b.dataset.flip);
@@ -958,6 +975,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.d){sel=b.dataset.d;preview()}
   else if(b.dataset.w){S.wk=+b.dataset.w;save();refresh()}
   else if('warm'in b.dataset){location.hash='train';route();if(!D[sel].wm)back=sel;begin(warmup(b.dataset.warm),false)}
+  else if(b.dataset.find||b.id==='findall'){const q=(b.dataset.find&&untested().length?untested():IDS).map(testOf);location.hash='train';route();begin(q,false)}
+  else if(b.id==='find')begin([testOf(sel)],false);
   else if(b.dataset.cb){const k=b.dataset.cb;location.hash='train';route();sel='combo';k==='both'?solo(ROUNDS):begin(k==='learn'?LEARN():Array(3).fill({id:'combo',hand:k}),false)}
   else if(b.dataset.yr){const k=b.dataset.yr;location.hash='train';route();if(k==='focus'){begin(FOCUS(),false);return}if(D[k]){sel=k;solo(ROUNDS);return}sel='coord';if(k!=='all'){S.move=k;save();solo(ROUNDS)}else begin(['spin','roll','blend','mix'].map(move=>({id:'coord',move})),false)}
   else if(b.id==='auto'){S.wk=0;save();refresh()}
@@ -978,7 +997,7 @@ const setSpeed=v=>{S.speed=clamp(v,50,200);save();if(mode==='live'||mode==='done
 $('speed').oninput=$('speed').onchange=e=>setSpeed(+e.target.value);
 
 $('pause').onclick=()=>{paused=!paused;paint()};$('skip').onclick=()=>{left=0};$('stop').onclick=stopAll;
-let armed=0;$('wipe').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{armed=0;e.target.textContent='Erase my progress'},4000);return}S.log=[];S.hist=[];S.lv={};S.sim={};S.wk=0;save();refresh()};
+let armed=0;$('wipe').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{armed=0;e.target.textContent='Erase my progress'},4000);return}S.log=[];S.hist=[];S.lv={};S.found={};S.sim={};S.wk=0;save();refresh()};
 addEventListener('keydown',e=>{if($('dlg').open||e.target.closest?.('button,a,select,input'))return;const busy=['count','run','rest'].includes(mode);if(e.code==='Space'&&!$('train').hidden){e.preventDefault();busy?$('pause').click():$('one').click()}else if(e.code==='Escape'&&busy)stopAll()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&['count','run','rest'].includes(mode)){paused=true;paint()}});
 const at=e=>{const r=cv.getBoundingClientRect(),p=ptr[e.pointerId],c=cen(p.s),k=sz*.41;const z=run?.zoom||1,o=run?.zoom?rest(p.s).y:0;st[p.s+'x']=clamp((e.clientX-r.left-c[0])/k/z,-1,1);st[p.s+'y']=clamp((c[1]-(e.clientY-r.top))/k/z+o,-1,1)};

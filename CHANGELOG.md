@@ -4,6 +4,13 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 31: level test
+- Added a Find my level button to the Train page. It tests the picked drill in short parts and sets your starting level.
+- The test gets harder when you pass a part and easier when you do not. It ends after four parts at most.
+- Added Find your levels to the home page. It tests every drill in about 16 minutes, and you can stop and carry on later.
+- You can test all the drills again from the Progress page.
+- The test always runs at 100% speed and 100% ring size, so your sliders do not change the result.
+
 ## Version 30: faster figure eight
 - Sped up the ends, top and bottom of the figure eight by 20 to 25%. The cross in the middle keeps its speed.
 - The left stick still matches the right. A full-speed loop now takes about 1.4 seconds instead of 1.7.
