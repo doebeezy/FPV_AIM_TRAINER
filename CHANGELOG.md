@@ -1,8 +1,11 @@
 # Changelog
 
-Every change to the trainer, newest first. All of it was made on 26 December 2026.
+Every change to the trainer, newest first. Versions 1 to 21 were made on 26 December 2026.
 
-The commit history holds five saved versions: 9, 10, 17, 19 and 20. The versions in between are described here but don't have their own commit.
+The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
+
+## Version 21: grip guide removed
+- Removed the "Set the pinch first" picture and tips from the Train page.
 
 ## Version 20: ring size
 - Added a **Ring size** slider to Quick hops, from 50% to 300%.
