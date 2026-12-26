@@ -572,13 +572,16 @@ const stopper=(ax,n,cue,good)=>({n,a:cue,cue,good,solo:1,mk(L,r){const u=(L-1)/9
    return'Clean stops both ways. Try 10% more speed.'}}}});
 /* ---------- figure eight combo: clean shapes, with the order, direction and pace taken from a flight recording that shows both sticks.
    Right: an even sideways eight with pitch held back. Left: one curve, highest in the middle. Yaw runs a quarter of a loop behind roll. ---------- */
-const LOOP=1.66,wave=(n,p)=>{const w=TAU*p;return n==='Roll'?.6*Math.cos(w):n==='Pitch'?-.4-.2*Math.sin(2*w):n==='Yaw'?.6*Math.sin(w):-.05-.28*Math.sin(w)**2};
+const wave=(n,p)=>{const w=TAU*p;return n==='Roll'?.6*Math.cos(w):n==='Pitch'?-.4-.2*Math.sin(2*w):n==='Yaw'?.6*Math.sin(w):-.05-.28*Math.sin(w)**2};
 const loopAt=(p,k=1)=>{const m=M(),V={Yaw:wave('Yaw',p)*k,Roll:wave('Roll',p)*k,Pitch:wave('Pitch',p)*k,Throttle:HOV+(wave('Throttle',p)-HOV)*k};return Object.fromEntries(['lx','ly','rx','ry'].map(a=>[a,clamp(V[m[a]],-1,1)]))};
-const pace=L=>.4+.6*(L-1)/7; // level 8 is the speed in the recording
+// The plain curve is slow at the ends, top and bottom of the eight and fast through the cross. PUSH closes part of that gap, so only the slow parts speed up.
+const PUSH=.3,[LOOP,warp]=(()=>{const N=720,v=i=>{const w=TAU*(i+.5)/N;return Math.hypot(.6*Math.sin(w),.4*Math.cos(2*w))},top=Math.hypot(.6,.4),T=[0];for(let i=0;i<N;i++)T.push(T[i]+v(i)/(v(i)+PUSH*(top-v(i)))/N);const all=T[N];
+  return[1.66*all,q=>{const x=(q%1+1)%1*all;let a=0,b=N;while(b-a>1){const m=(a+b)>>1;T[m]<=x?a=m:b=m}return(a+(x-T[a])/(T[b]-T[a]))/N}]})(); // [seconds a loop at full speed, share of the loop time -> place on the curve]
+const pace=L=>.4+.6*(L-1)/7; // level 8 is full speed
 D.combo={n:'Figure eight combo',a:'Both sticks in one loop',cue:'Follow the paths without a stop. Let the dots ahead pull you round.',good:'Both sticks keep moving. Yaw follows about a quarter of a loop behind roll.',
  mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),slack=lerp(.18,.07,u),per=LOOP/pace(L),pick=t=>cur?.hand||use(Math.floor(t/7.5)),k=()=>A()/lerp(.3,.95,.75),B={l:[0,0],r:[0,0]};let e=0,n=0;const q={};
   return{follow:1,path:()=>{const z=k();return Array.from({length:97},(_,i)=>loopAt(i/96,z))},
-  at(t){const h=pick(t),z=Math.max(0,t-.4),w=ease(clamp(z/1.2,0,1)),o=loopAt((z/per)%1,k());const tg=['l','r'].map(s=>{const a=rest(s);return{s,x:lerp(a.x,o[s+'x'],w),y:lerp(a.y,o[s+'y'],w),r:rad}}).filter(g=>!h||g.s===h);
+  at(t){const h=pick(t),z=Math.max(0,t-.4),w=ease(clamp(z/1.2,0,1)),o=loopAt(warp(z/per),k());const tg=['l','r'].map(s=>{const a=rest(s);return{s,x:lerp(a.x,o[s+'x'],w),y:lerp(a.y,o[s+'y'],w),r:rad}}).filter(g=>!h||g.s===h);
    return{tg,z:t,on:h&&!cur?.hand&&S.side==='turns'?t>1.6&&t%7.5>1.2:t>1.6,seg:h&&!cur?.hand?Math.floor(t/7.5):0,label:`Loop ${Math.floor(z/per)+1}`,sub:'keep both sticks moving.'.replace('both sticks',h?`the ${h==='l'?'left':'right'} stick`:'both sticks')}},
   hit(g,s,t){for(const f of[0,-.5,.5,-1,1])if(this.at(t+f*slack*spd()).tg.some(q=>q.s===g.s&&inside(q,s)))return true;return false},
   rec(o,s){if(!o.on)return;for(const g of o.tg){e+=gap(g,s)/o.tg.length;B[g.s][0]+=this.hit(g,s,o.z)?1:0;B[g.s][1]++}n++},
@@ -910,8 +913,8 @@ const LEARN=()=>['r','l',0,'r','l',0,0].map(hand=>hand?{id:'combo',hand}:{id:'co
 function combo(){$('cs').innerHTML=[0,1].map(h=>{const x=h?315:105,pt=i=>cbP(h,loopAt(i)).map(v=>v.toFixed(1)).join(' '),m=M(),k=h?'r':'l';
   return`<rect x="${x-98}" y="8" width="196" height="196" rx="16" fill="#1f1c16"/><path d="M${x-88} 96h176M${x} 18v160" stroke="#5a5443"/><path d="M${Array.from({length:97},(_,i)=>pt(i/96)).join('L')}Z" fill="none" stroke="#f7c600" stroke-width="4" stroke-linejoin="round"/>${[0,1,2,3].reduce((g,i)=>{const[a,b]=cbP(h,loopAt(i/4)),q=g.find(z=>hyp(z.a-a,z.b-b)<12);q?q.n+=', '+(i+1):g.push({a,b,n:''+(i+1)});return g},[]).map(({a,b,n})=>{const w=n.length>1?40:20;return`<rect x="${(a-w/2).toFixed(1)}" y="${(b-10).toFixed(1)}" width="${w}" height="20" rx="10" fill="#f7c600"/><text x="${a.toFixed(1)}" y="${(b+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#17150f">${n}</text>`}).join('')}<circle id="cd${h}" r="7" fill="#fff" stroke="#17150f" stroke-width="2"/><text x="${x}" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${m[k+'y']} and ${m[k+'x'].toLowerCase()}</text>`}).join('');
   const L=lev('combo');document.querySelector('[data-cb=learn]').textContent=`Learn it step by step, about ${mins(LEARN())} minutes`;
-  $('cp').textContent=`You are on level ${L}: ${(LOOP/pace(L)).toFixed(1)} seconds a loop, ${Math.round(pace(L)*100)}% of full speed. Level 8 is the speed in your recording, about ${LOOP.toFixed(1)} seconds a loop.`;comboDots(0)}
-function comboDots(n){const o=loopAt(calm?0:n/1000/(LOOP*2)%1);for(const h of[0,1]){const[x,y]=cbP(h,o),c=$('cd'+h);c.setAttribute('cx',x);c.setAttribute('cy',y)}}
+  $('cp').textContent=`You are on level ${L}: ${(LOOP/pace(L)).toFixed(1)} seconds a loop, ${Math.round(pace(L)*100)}% of full speed. Level 8 is full speed, about ${LOOP.toFixed(1)} seconds a loop.`;comboDots(0)}
+function comboDots(n){const o=loopAt(calm?0:warp(n/1000/(LOOP*2)));for(const h of[0,1]){const[x,y]=cbP(h,o),c=$('cd'+h);c.setAttribute('cx',x);c.setAttribute('cy',y)}}
 const YR=[
  ['spin','Yaw spin: both sticks the same way','To spin right, push yaw right and roll right. The horizon stays level.','Start yaw spins'],
  ['roll','Roll: sticks go opposite ways','To roll right, push roll right and yaw left. The spot you aim at stays in the middle.','Start rolls'],

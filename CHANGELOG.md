@@ -4,6 +4,10 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 30: faster figure eight
+- Sped up the ends, top and bottom of the figure eight by 20 to 25%. The cross in the middle keeps its speed.
+- The left stick still matches the right. A full-speed loop now takes about 1.4 seconds instead of 1.7.
+
 ## Version 29: figure eight combo
 - Added a Combo page and a Figure eight combo drill. The right stick draws a sideways figure eight while the left stick sweeps an upward curve.
 - The shapes are clean and even. The order, direction and speed come from a flight recording.
