@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinch grip trainer</title>
-<meta name="claude:search" content="A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float nine freestyle tricks, full snaps, tiny centre moves, stick memory, a live quad and a guided warm-up. Says what to fix after each round. Has good and sloppy examples, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Bold yellow page with black gimbals. Also: stick trainer, gimbal practice game.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&display=swap">
+<meta name="claude:search" content="A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float nine freestyle tricks, full snaps, tiny centre moves, stick memory, a live quad and a guided warm-up. Says what to fix after each round. Has good and sloppy examples, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Looks like a gray handheld radio with an LCD screen, black gimbals and rubber keys. Also: stick trainer, gimbal practice game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&family=VT323&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#17150f,#f4efe0);--soft:light-dark(#f3f0e6,#28251d);--dim:light-dark(#5d584a,#b8b09a);--line:light-dark(#d9d3c0,#474231);--yel:light-dark(#f7c600,#e3b500);--on:#17150f;--red:light-dark(#c22a12,#ff7a5e);--case:#1f1c16}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -27,17 +27,28 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 
 <style>
-header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-block:12px!important}
+header{background:#1f1c16;color:#fff;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-block:12px!important}
 header h1{font-size:24px;margin-right:auto}
 nav{display:flex;flex-wrap:wrap;gap:0 4px}
 nav a{padding:10px 10px;text-decoration:none;font-weight:600}
-nav a[aria-current]{box-shadow:inset 0 -4px var(--on)}
-#train>.yel{padding-top:6px}
+nav a[aria-current]{box-shadow:inset 0 -4px var(--yel)}
+#train>.bench{background:var(--soft);padding-top:14px}
+.shoulder{display:block;width:92%;margin:0 auto -3px}
+/* the radio: an original housing, not any maker's */
+.case{position:relative;color:var(--on);background:linear-gradient(light-dark(#cfd0ce,#b9bab8),light-dark(#b3b5b3,#9fa19f) 22%,light-dark(#b3b5b3,#9fa19f) 78%,light-dark(#989a98,#858785));border-radius:34px 34px 46px 46px;padding:20px 22px 24px;box-shadow:inset 0 2px 0 #fff8,inset 0 -8px 0 #0002,0 10px 0 #0000001f}
+.case::before,.case::after{content:'';position:absolute;top:24%;bottom:14%;width:15px;background:repeating-linear-gradient(#2b2820 0 5px,#17150f 5px 9px)}
+.case::before{left:-9px;border-radius:12px 3px 3px 12px}.case::after{right:-9px;border-radius:3px 12px 12px 3px}
+.lcd{background:#c8d3bd;color:#182014;border-radius:10px;padding:8px 16px 6px;margin-bottom:16px;border:7px solid #1f1c16;box-shadow:inset 0 3px 8px #0004;font-family:VT323,"Courier New",monospace}
+.lcd h2{font:400 clamp(30px,4.6vw,42px)/1 VT323,"Courier New",monospace}
+.case button{background:#2b2820;color:#fff;border:0;border-radius:11px;box-shadow:inset 0 1px 0 #ffffff3a,0 4px 0 #0d0c08}
+.case button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff3a,0 1px 0 #0d0c08}
+.case button.go{background:#c22a12;box-shadow:inset 0 1px 0 #ffffff50,0 4px 0 #6d1507}
+.case select{background:#fff3;border-width:2px}
 .rig{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:26px;align-items:start}
-.top{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:end;margin-bottom:10px}
+.top{display:flex;flex-wrap:wrap;gap:0 18px;align-items:end;margin-bottom:4px}
 .top h2{margin-right:auto}
-#live{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-#cue{margin:0 0 10px;min-height:3.1em;max-width:none}#cue.fix{font-weight:700}#today{margin-left:auto}
+#live{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+#cue{margin:0;font-size:22px;line-height:1.12;min-height:2.3em;max-width:none}#cue.fix{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}#today{margin-left:auto}
 .stage{position:relative}
 canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 #over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#1f1c16ee;color:#fff;border-radius:14px;padding:10px;pointer-events:none}
@@ -46,7 +57,8 @@ canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .ctl label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
 input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
-#radio{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0 0;font-weight:500;max-width:none}
+#radio button{color:inherit}#radio{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:22px 0 0;font-weight:500;max-width:none}
+.srow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:14px}.case :is(input,select){color-scheme:light}
 .sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;margin-top:6px}#reachw{grid-column:1/-1}@media(max-width:640px){.sls{grid-template-columns:minmax(0,1fr)}}.sl{margin-top:8px}.sl output{font-weight:500}.sl label{font-weight:700}.sl>div{display:flex;gap:12px;align-items:center;margin-top:4px}.sl button{flex:none}
 .sl input{-webkit-appearance:none;appearance:none;flex:1 1 60px;height:44px;margin:0;background:linear-gradient(#17150f,#17150f) center/100% 8px no-repeat;cursor:pointer;touch-action:none}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #17150f}
@@ -54,24 +66,29 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 .sl input:disabled{opacity:.4;cursor:default}
 @media(max-width:560px){#reachw>div{flex-wrap:wrap}#reach{order:-1;flex-basis:100%}#reachw button{flex:1 1 40%;padding-inline:6px}}
 .pick,#trick,#side{max-width:min(100%,20em);text-overflow:ellipsis}#rw{display:flex;gap:8px;align-items:center;font-weight:600}option{color:#17150f;background:#fff}
-#list{display:grid;gap:6px}
-#list button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 8px;padding:7px 12px;border-color:#17150f55}
-#list button[aria-pressed=true]{background:var(--on);color:#fff;border-color:var(--on)}
+#list{display:grid;gap:5px;background:#1f1c16;color:#fff;padding:12px;border-radius:18px;align-self:start}
+#list button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 8px;padding:6px 12px;border-color:#ffffff30}
+#list button[aria-pressed=true]{background:var(--yel);color:var(--on);border-color:var(--yel)}
 #list i{font-style:normal;font-weight:500;font-size:14px}
+@media(max-width:600px){.case{border-radius:22px 22px 30px 30px;padding:12px 10px 16px}.case::before,.case::after{display:none}.lcd{padding:6px 10px 4px;border-width:5px}#cue{font-size:20px}}
 @media(max-width:860px){.rig{grid-template-columns:minmax(0,1fr)}#list{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}}
 </style>
-<header class="band yel">
+<header class="band">
   <h1>Pinch grip trainer</h1>
   <nav aria-label="Sections"><a href="#train">Train</a><a href="#warmup">Warm-up</a><a href="#plan">Plan</a><a href="#hands">Hand drills</a><a href="#progress">Progress</a><a href="#science">Science</a></nav>
 </header>
 
 <main>
 <section id="train">
-  <div class="band yel">
+  <div class="band bench">
     <div class="rig">
       <div>
+        <svg class="shoulder" viewBox="0 0 800 62" aria-hidden="true"><path d="M352 62V46h96v16z" fill="#17150f"/><path d="M392 48V28h16v20z" fill="#3a362b"/><rect x="300" y="8" width="200" height="24" rx="12" fill="#1f1c16"/><path d="M316 14h168" stroke="#55503f" stroke-width="2"/><g transform="translate(84 60)"><path d="M-15 0v-9h30v9z" fill="#17150f"/><path d="M-9-9h18v-6H-9z" fill="#8d8878"/><rect x="-4.5" y="-46" width="9" height="34" rx="4.5" fill="#cfcabb" transform="rotate(-16 0 -12)"/></g><g transform="translate(170 60)"><path d="M-15 0v-9h30v9z" fill="#17150f"/><path d="M-9-9h18v-6H-9z" fill="#8d8878"/><rect x="-4.5" y="-46" width="9" height="34" rx="4.5" fill="#cfcabb" transform="rotate(14 0 -12)"/></g><g transform="translate(630 60)"><path d="M-15 0v-9h30v9z" fill="#17150f"/><path d="M-9-9h18v-6H-9z" fill="#8d8878"/><rect x="-4.5" y="-46" width="9" height="34" rx="4.5" fill="#cfcabb" transform="rotate(-14 0 -12)"/></g><g transform="translate(716 60)"><path d="M-15 0v-9h30v9z" fill="#17150f"/><path d="M-9-9h18v-6H-9z" fill="#8d8878"/><rect x="-4.5" y="-46" width="9" height="34" rx="4.5" fill="#cfcabb" transform="rotate(16 0 -12)"/></g><path d="M226 62v-20h44v20zM530 62v-20h44v20z" fill="#2b2820"/><path d="M234 44v16M242 44v16M250 44v16M258 44v16M538 44v16M546 44v16M554 44v16M562 44v16" stroke="#6d6756" stroke-width="3"/></svg>
+        <div class="case">
+        <div class="lcd">
         <div class="top"><h2 id="name">Slow trace</h2><div id="live" aria-live="off"></div></div>
         <p id="cue"></p>
+        </div>
         <div class="stage"><canvas id="cv" role="img" aria-label="Two gimbals showing your stick positions and the targets"></canvas><div id="over" hidden></div></div>
         <div class="ctl">
           <button class="go" id="sess">Start session</button>
@@ -88,9 +105,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
           <label id="blw"><input type="checkbox" id="blind">No-look</label>
           <span id="today"></span>
         </div>
-        <div class="sls"><div class="sl" id="reachw"><label for="reach">Ring distance <output id="rv" for="reach"></output></label><div><button id="nearer">Closer to centre</button><input type="range" id="reach" min="0" max="100" step="5"><button id="farther">Further from centre</button></div></div>
+        <div class="srow"><button id="shide" aria-expanded="true" aria-controls="sls">Hide sliders</button><button id="sreset">Reset sliders</button><span id="ssum"></span></div>
+        <div class="sls" id="sls"><div class="sl" id="reachw"><label for="reach">Ring distance <output id="rv" for="reach"></output></label><div><button id="nearer">Closer to centre</button><input type="range" id="reach" min="0" max="100" step="5"><button id="farther">Further from centre</button></div></div>
         <div class="sl" id="speedw"><label for="speed">Speed <output id="sv" for="speed"></output></label><div><button id="slower">Slower</button><input type="range" id="speed" min="50" max="200" step="10"><button id="faster">Faster</button></div></div>
         <div class="sl" id="lenw"><label for="len">Round length <output id="lv2" for="len"></output></label><div><button id="shorter">Shorter</button><input type="range" id="len" min="30" max="180" step="15"><button id="longer">Longer</button></div></div></div>
+        </div>
         <div id="radio"><span id="rtxt"></span><label id="rw">Radio <select id="pick1" class="pick"></select></label><button id="setup">Set up sticks</button><button data-flip="Throttle" id="ft" hidden>Flip throttle</button></div>
       </div>
       <div id="list" role="group" aria-label="Drills"></div>
@@ -265,7 +284,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved state ---------- */
 const KEY='pinch-trainer-1';
-let S={side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
+let S={hid:0,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let doc=null,saveT,where='in this browser only';
 function save(){S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
@@ -488,6 +507,7 @@ function build(w,n){const W=WEEKS[w-1],r=seeded(w*977+n*31+5);let o=[];
   return[...CHECK.map(id=>({id,check:1})),...o.map((id,i)=>({id,both:w>1,trick:W.run?'run':0,blind:!!W.bl&&(id==='hold'||id==='shape')&&i===last[id]}))]}
 const warmup=k=>(k==='full'?[...Object.keys(WARM),'shape']:k==='quick'?['wcircle','wx','weight']:[k]).map(id=>({id,warm:1,both:0,trick:0}));
 // cold tests and warm-up moves keep their own length; longer rounds earn longer rests
+const DEF={reach:75,speed:100,len:30};
 const LEN=q=>q.len??(q.check?20:q.warm?30:clamp(S.len,30,180)),REST=q=>q.check?8:q.warm?3:Math.round(12+(LEN(q)-30)*.12),clock=n=>n<60?n+' s':Math.floor(n/60)+' min'+(n%60?' '+n%60+' s':'');
 const mins=q=>Math.round(q.reduce((a,x)=>a+LEN(x)+REST(x)+3,0)/60);
 
@@ -584,9 +604,10 @@ const circ=(x,y,r)=>{g2.beginPath();g2.arc(x,y,Math.max(.5,r),0,TAU)};
 function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,m=M(),font=n=>`600 ${n}px Saira,"Segoe UI",sans-serif`;
   const hide=(mode==='run'&&cur?.blind)&&(sel==='shape'||(sel==='hold'&&out?.on));
   for(const h of['l','r']){const[c,d]=cen(h);
-    g2.fillStyle='#1f1c16';g2.beginPath();g2.roundRect(c-sz/2,0,sz,sz,sz*.07);g2.fill();
-    g2.fillStyle='#2f2b22';circ(c,d,sz*.47);g2.fill();g2.fillStyle='#262219';circ(c,d,sz*.2);g2.fill();
-    g2.fillStyle='#6d6756';for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){circ(c+a*sz*.44,d+b*sz*.44,sz*.016);g2.fill()}
+    const lin=(a,b)=>{const q=g2.createLinearGradient(0,0,0,sz);q.addColorStop(0,a);q.addColorStop(1,b);return q},dish=g2.createRadialGradient(c,d+sz*.12,sz*.05,c,d,sz*.47);dish.addColorStop(0,'#3a352a');dish.addColorStop(1,'#1c1912');
+    g2.fillStyle=lin('#4a4639','#17150f');g2.beginPath();g2.roundRect(c-sz/2,0,sz,sz,sz*.09);g2.fill();g2.fillStyle=lin('#26231b','#1f1c16');g2.beginPath();g2.roundRect(c-sz*.488,sz*.012,sz*.976,sz*.976,sz*.08);g2.fill();
+    g2.fillStyle=lin('#0d0c08','#55503f');circ(c,d,sz*.478);g2.fill();g2.fillStyle=dish;circ(c,d,sz*.466);g2.fill();g2.strokeStyle='#15130d';g2.lineWidth=2;circ(c,d,sz*.2);g2.stroke();
+    g2.fillStyle='#6d6756';for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){circ(c+a*sz*.445,d+b*sz*.445,sz*.022);g2.fill();g2.strokeStyle='#1f1c16';g2.lineWidth=sz*.007;g2.beginPath();g2.moveTo(c+a*sz*.445-sz*.012,d+b*sz*.445-sz*.012);g2.lineTo(c+a*sz*.445+sz*.012,d+b*sz*.445+sz*.012);g2.stroke()}
     g2.strokeStyle='#5a5443';g2.lineWidth=1;g2.beginPath();g2.moveTo(c-k,d);g2.lineTo(c+k,d);g2.moveTo(c,d-k);g2.lineTo(c,d+k);for(let i=-4;i<=4;i++){const q=i*k/4;g2.moveTo(c+q,d-4);g2.lineTo(c+q,d+4);g2.moveTo(c-4,d+q);g2.lineTo(c+4,d+q)}g2.stroke();
     g2.fillStyle='#17150f';g2.font=font(clamp(sz*.05,13,16));g2.textAlign='center';g2.fillText(`${m[h+'y']} up and down, ${m[h+'x'].toLowerCase()} across`,c,sz+21,sz)}
   if(slid>0&&!run?.zoom&&!out?.craft)for(const h of['l','r']){const[c,d]=cen(h);g2.globalAlpha=Math.min(1,slid*2);g2.setLineDash([7,7]);g2.strokeStyle='#fff';g2.lineWidth=2;circ(c,d,(cur?.check?TEST:amp())*k);g2.stroke();g2.setLineDash([]);g2.globalAlpha=1}
@@ -604,7 +625,7 @@ function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,
     if(trail.length>2&&act.has(h)){g2.strokeStyle='#ffffff66';g2.lineWidth=2;g2.beginPath();trail.forEach((p,i)=>{const[x,y]=px(h,p[h+'x'],p[h+'y']);i?g2.lineTo(x,y):g2.moveTo(x,y)});g2.stroke()}
     const[c,d]=cen(h),[x,y]=px(h,s[h+'x'],s[h+'y']),r=sz*.036;g2.globalAlpha=run&&!act.has(h)?out?.craft?.3:.4:1;
     g2.strokeStyle='#8d8878';g2.lineWidth=sz*.022;g2.lineCap='round';g2.beginPath();g2.moveTo(lerp(c,x,.25),lerp(d,y,.25));g2.lineTo(x,y);g2.stroke();
-    const lost=out?.on&&act.has(h)&&out.tg.some(q=>q.s===h&&!(q.hit??inside(q,s)));circ(x,y,r);g2.fillStyle=lost?'#ff5a3c':'#fff';g2.fill();g2.strokeStyle='#17150f';g2.lineWidth=2;g2.stroke();circ(x,y,r*.35);g2.fillStyle='#17150f';g2.fill();g2.globalAlpha=1}
+    const lost=out?.on&&act.has(h)&&out.tg.some(q=>q.s===h&&!(q.hit??inside(q,s)));circ(x,y,r);g2.fillStyle=lost?'#ff5a3c':'#fff';g2.fill();g2.strokeStyle='#17150f';g2.lineWidth=2;g2.stroke();g2.beginPath();for(let i=0;i<14;i++){const a=i/14*TAU;g2.moveTo(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62);g2.lineTo(x+Math.cos(a)*r*.92,y+Math.sin(a)*r*.92)}g2.lineWidth=1.5;g2.stroke();circ(x,y,r*.35);g2.fillStyle='#17150f';g2.fill();g2.globalAlpha=1}
   for(const q of out?.craft||[]){const[x,y]=px(q.s,q.x,q.y),a=sz*.05;g2.lineCap='round';for(const[c,w]of[['#17150f',7],['#fff',3]]){g2.strokeStyle=c;g2.lineWidth=w;g2.beginPath();g2.moveTo(x-a,y-a);g2.lineTo(x+a,y+a);g2.moveTo(x-a,y+a);g2.lineTo(x+a,y-a);g2.stroke();for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]]){circ(x+i*a,y+j*a,a*.55);g2.stroke()}}}
   const bx=W/2-mid*.28,bw=mid*.56;g2.fillStyle='#17150f22';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();
   if(out?.alt){const a=out.alt,Y=v=>sz*(.95-v*.9);g2.fillStyle='#1f1c16';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();g2.fillStyle=out.ok?'#f7c600':'#f7c60066';g2.fillRect(bx,Y(a.c+a.h),bw,Y(a.c-a.h)-Y(a.c+a.h));
@@ -630,7 +651,7 @@ function hud(){const d=D[sel];let v='',c=d.cue;
 function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
   $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':(run||mode==='live'||mode==='done')&&!d.wm?`, level ${mode==='ex'?6:cur?.check?4:lev(sel)}`:'');
   for(const i of['sess','one','exg','exb'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
-  {const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','nearer','farther','speed','slower','faster','len','shorter','longer'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('trick').value=S.trick;$('today').textContent=today()?`Stick time today: ${Math.max(1,Math.round(today()/60))} min`:'';$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
+  $('sls').hidden=!!S.hid;$('shide').textContent=S.hid?'Show sliders':'Hide sliders';$('shide').setAttribute('aria-expanded',!S.hid);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);$('ssum').textContent=S.hid&&!cur?.check?`Distance ${S.reach}%, speed ${S.speed}%, ${clock(S.len)} rounds`:'';{const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','nearer','farther','speed','slower','faster','len','shorter','longer'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('trick').value=S.trick;$('today').textContent=today()?`Stick time today: ${Math.max(1,Math.round(today()/60))} min`:'';$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
   $('list').innerHTML=IDS.map(i=>`<button data-d="${i}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>Level ${lev(i)}</i></button>`).join('');
   $('guide').innerHTML=[['A good rep',d.good],['The usual slip',d.slip],['Where you fly it',d.fly],['Why it is here',WHY[d.ref]]].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
 const lk=(u,t)=>`<a href="${u}">${t}</a>`;
@@ -743,7 +764,9 @@ $('side').onchange=e=>{S.side=e.target.value;save();example(mode==='ex'&&exBad)}
 const solo=n=>begin(Array.from({length:n},()=>({id:sel,blind:$('blind').checked&&(sel==='hold'||sel==='shape')})),false);
 $('sess').onclick=()=>solo(ROUNDS);$('one').onclick=()=>solo(1);
 const setReach=v=>{S.reach=clamp(v,0,100);slid=1.6;save();if(mode==='live'||mode==='done')example(false);else paint()};
-$('reach').oninput=$('reach').onchange=e=>setReach(+e.target.value);const setLen=v=>{S.len=clamp(v,30,180);save();paint()};$('len').oninput=$('len').onchange=e=>setLen(+e.target.value);$('shorter').onclick=()=>setLen(S.len-15);$('longer').onclick=()=>setLen(S.len+15);
+$('reach').oninput=$('reach').onchange=e=>setReach(+e.target.value);$('shide').onclick=()=>{S.hid=S.hid?0:1;save();paint()};
+$('sreset').onclick=()=>{Object.assign(S,DEF);slid=1.6;save();if(mode==='live'||mode==='done')example(false);else paint()};
+const setLen=v=>{S.len=clamp(v,30,180);save();paint()};$('len').oninput=$('len').onchange=e=>setLen(+e.target.value);$('shorter').onclick=()=>setLen(S.len-15);$('longer').onclick=()=>setLen(S.len+15);
 const setSpeed=v=>{S.speed=clamp(v,50,200);save();if(mode==='live'||mode==='done')example(false);else paint()};
 $('speed').oninput=$('speed').onchange=e=>setSpeed(+e.target.value);$('slower').onclick=()=>setSpeed(S.speed-10);$('faster').onclick=()=>setSpeed(S.speed+10);
 $('nearer').onclick=()=>setReach(S.reach-15);$('farther').onclick=()=>setReach(S.reach+15);
