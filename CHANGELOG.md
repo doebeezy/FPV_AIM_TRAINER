@@ -4,6 +4,10 @@ Every change to the trainer, newest first. Versions 1 to 21 were made on 26 Dece
 
 The commit history holds versions 9, 10, 17, 19, 20 and everything after. The earlier versions in between are described here but don't have their own commit.
 
+## Version 32: shorter menu
+- Moved the Yaw + roll and Combo pages out of the top menu. Open them from the home page.
+- Removed the note about keeping the quad unplugged from the Warm-up page.
+
 ## Version 31: level test
 - Added a Find my level button to the Train page. It tests the picked drill in short parts and sets your starting level.
 - The test gets harder when you pass a part and easier when you do not. It ends after four parts at most.
