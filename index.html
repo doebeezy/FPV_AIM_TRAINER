@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinch grip trainer</title>
+<meta name="claude:search" content="A finger dexterity trainer for FPV drone pilots who pinch the sticks. Plug in a radio over USB, pick it from a list, and follow targets on two large gimbals: steady holds, hops, circles, clean axes, split hands, throttle float and freestyle stick shapes. Has good and sloppy examples, a four-week plan, hand drills without a radio, progress charts and the studies behind it. Bold yellow page with black gimbals. Also: stick trainer, gimbal practice game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#17150f,#f4efe0);--soft:light-dark(#f3f0e6,#28251d);--dim:light-dark(#5d584a,#b8b09a);--line:light-dark(#d9d3c0,#474231);--yel:light-dark(#f7c600,#e3b500);--on:#17150f;--red:light-dark(#c22a12,#ff7a5e);--case:#1f1c16}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:80%;line-height:1.08;margin:0;font-weight:750;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}p{margin:.5em 0;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(20px,3vw,44px) max(16px,calc((100% - 1200px)/2))}
+.yel{background:var(--yel);color:var(--on)}
+button,select{font:inherit;font-weight:600;min-height:44px;border:2px solid currentColor;border-radius:6px;background:none;color:inherit;padding:6px 16px;cursor:pointer}
+button.go{background:var(--on);color:#fff;border-color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-block:12px!important}
+header h1{font-size:24px;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:0 4px}
+nav a{padding:10px 10px;text-decoration:none;font-weight:600}
+nav a[aria-current]{box-shadow:inset 0 -4px var(--on)}
+#train>.yel{padding-top:6px}
+.rig{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:26px;align-items:start}
+.top{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:end;margin-bottom:10px}
+.top h2{margin-right:auto}
+#live{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#cue{margin:0 0 10px;min-height:1.55em;max-width:none}
+.stage{position:relative}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+#over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#1f1c16ee;color:#fff;border-radius:14px;padding:10px;pointer-events:none}
+#over b{font-size:clamp(40px,9vw,84px);line-height:1;font-stretch:80%}
+#over span{font-size:16px;max-width:46ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.ctl label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
+input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
+#radio{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0 0;font-weight:500;max-width:none}
+.sl{margin-top:8px}.sl label{font-weight:700}.sl>div{display:flex;gap:12px;align-items:center;margin-top:4px}.sl button{flex:none}
+.sl input{-webkit-appearance:none;appearance:none;flex:1 1 60px;height:44px;margin:0;background:linear-gradient(#17150f,#17150f) center/100% 8px no-repeat;cursor:pointer;touch-action:none}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #17150f}
+.sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #17150f}
+.sl input:disabled{opacity:.4;cursor:default}
+@media(max-width:560px){#reachw>div{flex-wrap:wrap}#reach{order:-1;flex-basis:100%}}
+.pick{max-width:min(100%,20em);text-overflow:ellipsis}#rw{display:flex;gap:8px;align-items:center;font-weight:600}option{color:#17150f;background:#fff}
+#list{display:grid;gap:6px}
+#list button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 8px;padding:7px 12px;border-color:#17150f55}
+#list button[aria-pressed=true]{background:var(--on);color:#fff;border-color:var(--on)}
+#list i{font-style:normal;font-weight:500;font-size:14px}
+@media(max-width:860px){.rig{grid-template-columns:minmax(0,1fr)}#list{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}}
+</style>
+<header class="band yel">
+  <h1>Pinch grip trainer</h1>
+  <nav aria-label="Sections"><a href="#train">Train</a><a href="#plan">Plan</a><a href="#hands">Hand drills</a><a href="#progress">Progress</a><a href="#science">Science</a></nav>
+</header>
+
+<main>
+<section id="train">
+  <div class="band yel">
+    <div class="rig">
+      <div>
+        <div class="top"><h2 id="name">Slow trace</h2><div id="live" aria-live="off"></div></div>
+        <p id="cue"></p>
+        <div class="stage"><canvas id="cv" role="img" aria-label="Two gimbals showing your stick positions and the targets"></canvas><div id="over" hidden></div></div>
+        <div class="sls"><div class="sl" id="reachw"><label for="reach">Ring distance <output id="rv" for="reach"></output></label><div><button id="nearer">Closer to centre</button><input type="range" id="reach" min="0" max="100" step="5"><button id="farther">Further from centre</button></div></div>
+        <div class="sl" id="speedw"><label for="speed">Speed <output id="sv" for="speed"></output></label><div><button id="slower">Slower</button><input type="range" id="speed" min="50" max="200" step="10"><button id="faster">Faster</button></div></div></div>
+        <div class="ctl">
+          <button class="go" id="sess">Start session</button>
+          <button id="one">One round</button>
+          <button id="exg">Good example</button>
+          <button id="exb">Sloppy example</button>
+          <button id="pause" hidden>Pause</button>
+          <button id="skip" hidden>Skip rest</button>
+          <button id="stop" hidden>Stop</button>
+          <label id="blw"><input type="checkbox" id="blind">No-look</label>
+        </div>
+        <div id="radio"><span id="rtxt"></span><label id="rw">Radio <select id="pick1" class="pick"></select></label><button id="setup">Set up sticks</button><button data-flip="Throttle" id="ft" hidden>Flip throttle</button></div>
+      </div>
+      <div id="list" role="group" aria-label="Drills"></div>
+    </div>
+  </div>
+
+  <style>
+  .guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+  .guide p{margin:.3em 0}
+  @media(max-width:860px){.guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){.guide{grid-template-columns:minmax(0,1fr)}}
+  .grip{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:center}
+  .grip svg{width:100%;display:block;color:var(--ink)}
+  .grip li{margin:.45em 0}.grip ul{padding-left:20px;margin:.8em 0}
+  @media(max-width:760px){.grip{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="band"><div class="guide" id="guide"></div></div>
+  <div class="band" style="background:var(--soft)">
+    <div class="grip">
+      <svg viewBox="0 0 520 330" role="img" aria-label="Side view of the grip: thumb pad on top of the stick, index pad on the front face, middle finger resting on the case">
+        <path d="M20 236h480v60a18 18 0 0 1-18 18H38a18 18 0 0 1-18-18z" fill="#1f1c16"/>
+        <path d="M188 236a72 34 0 0 1 144 0z" fill="#4a4536"/>
+        <rect x="253" y="110" width="14" height="110" rx="3" fill="#b9b4a4"/><rect x="246" y="92" width="28" height="50" rx="5" fill="#8d8878"/>
+        <path d="M250 104h20M250 112h20M250 120h20M250 128h20" stroke="#55503f" stroke-width="2"/>
+        <path d="M424 200c-22-8-58-10-68 8-6 14 4 24 20 26h70z" fill="#c78a58" stroke="#7d4f2a" stroke-width="3"/>
+        <path d="M404 196C376 170 336 122 308 108c-18-8-34 0-33 16 1 14 16 20 28 28 26 18 46 48 72 68z" fill="#d9a06f" stroke="#7d4f2a" stroke-width="3"/>
+        <path d="M52 168C104 132 168 78 226 62c36-10 62-4 63 11 1 13-14 18-44 19-56 6-106 54-152 106z" fill="#d9a06f" stroke="#7d4f2a" stroke-width="3"/>
+        <path d="M240 63c18-5 38-4 42 5-10 5-28 4-42-5z" fill="#f0cfae" stroke="#7d4f2a" stroke-width="2"/>
+        <g fill="currentColor" font-size="20" font-weight="600" font-family="Saira,sans-serif">
+          <path d="M150 48l30 32M372 50l-54 58M430 160l-28 48" stroke="currentColor" stroke-width="2" fill="none"/>
+          <text x="40" y="38">Thumb pad, on top</text><text x="290" y="40">Index pad, on the front</text><text x="378" y="150">Middle finger</text>
+        </g>
+        <g fill="#fff" font-size="20" font-family="Saira,sans-serif"><text x="44" y="286">Your side</text><text x="476" y="286" text-anchor="end">Front of the radio</text></g>
+      </svg>
+      <div>
+        <h2>Set the pinch first</h2>
+        <ul>
+          <li>Thumb pad flat on top of the stick. Index pad on the front face, just below the top edge.</li>
+          <li>Stick forward: the thumb pushes and the index stays in touch. Stick back: the index pulls and the thumb stays in touch. Side to side: both move as one piece.</li>
+          <li>Never let either pad lift off. If the thumb skates, press no harder; wipe the stick end or fit a grippier one.</li>
+          <li>Press down only enough that nothing slips. Pushing the stick into the gimbal adds drag and shake.</li>
+          <li>Rest the middle, ring and little fingers and the heel of the hand on the radio, so the big muscles stop shaking the small ones.</li>
+          <li>Hang the radio on a neck strap or rest it on your lap, so your hands steer and don't carry.</li>
+        </ul>
+        <p style="color:var(--dim)">These tips are practical advice for a thumb-on-top grip. They have not been tested in a study.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="plan" hidden>
+  <style>
+  .wk{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 30px;padding:22px 0;border-top:3px solid var(--ink)}
+  .wk[data-on]{background:var(--yel);color:var(--on);padding-inline:16px;margin-inline:-16px;border-color:var(--on)}
+  .seq{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+  .seq span{padding:3px 9px;border-radius:4px;font-size:14px;font-weight:600;background:#1f1c16;color:#fff}
+  .seq span.c{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+  .wk p{margin:.35em 0}
+  @media(max-width:640px){.wk{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="band">
+    <h2>Four weeks, five short sessions a week</h2>
+    <p id="ptxt"></p>
+    <div id="weeks" style="margin-top:22px"></div>
+    <p>Planned sessions open with the same three cold tests every time. Do them before any warm-up: what is still there the next day is what you learned, and a good score at the end of a session is not.</p>
+    <p>After a session, fly the matching move in a simulator or on one pack. These drills train the sticks; the last step to real flying has to happen in the air.</p>
+  </div>
+</section>
+
+<section id="hands" hidden>
+  <style>
+  #hd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:36px 32px;margin-top:26px}
+  #hd svg{width:100%;height:150px;background:var(--yel);border-radius:10px;display:block;margin-bottom:12px}
+  #hd p{margin:.35em 0}
+  .t{font-variant-numeric:tabular-nums}
+  </style>
+  <div class="band">
+    <h2>Six hand drills, no radio needed</h2>
+    <p>Pick three, one minute per hand, on days you don't fly. Stop if you feel pain, tingling or numbness. If it keeps coming back, see a doctor or physio.</p>
+    <div id="hd"></div>
+  </div>
+</section>
+
+<section id="progress" hidden>
+  <style>
+  .ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:24px 0}
+  .ch b{font-size:40px;font-stretch:80%;line-height:1;display:block;margin-top:4px}
+  .ch svg{width:100%;height:170px;display:block;margin-top:8px}
+  @media(max-width:760px){.ch{grid-template-columns:minmax(0,1fr)}}
+  #lv{display:grid;gap:8px;max-width:760px;margin-top:14px}
+  #lv div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;gap:12px;align-items:center}
+  #lv u{display:block;height:16px;background:var(--soft);border-radius:3px;overflow:hidden}#lv u i{display:block;height:100%;background:var(--yel)}
+  </style>
+  <div class="band">
+    <h2 id="ph">Your cold test scores will show here</h2>
+    <p>Percent of time on target in the three tests that open each planned session. The tests never change, whatever level, ring distance or speed you use, so the lines compare fairly from day to day.</p>
+    <div class="ch" id="charts"></div>
+    <h2>Drill levels</h2>
+    <div id="lv"></div>
+    <p id="saved" style="color:var(--dim)"></p>
+    <div class="ctl"><button id="wipe">Erase my progress</button></div>
+  </div>
+</section>
+
+<section id="science" hidden>
+  <style>
+  .st{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.8fr);gap:8px 30px;padding:20px 0;border-top:2px solid var(--line)}
+  .st p{margin:0}.st h3{margin-bottom:6px}
+  .st small{font-size:14px;color:var(--dim);display:block}
+  @media(max-width:760px){.st{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="band">
+    <h2>What the studies say, and how far they go</h2>
+    <p>No study found here compares pinching with thumbs on drone sticks, and nobody has tested this programme. The session length, level steps and pass marks are design choices, set to fit the findings below.</p>
+    <div id="studies" style="margin-top:20px"></div>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:12px;padding:24px;max-width:min(520px,calc(100vw - 24px));width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#17150fb0}
+#bars{display:grid;gap:6px;margin:14px 0}
+#bars div{height:12px;background:var(--soft);position:relative;border-radius:3px}
+#bars i{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:var(--red);border-radius:2px}
+</style>
+<dialog id="dlg" aria-labelledby="dh">
+  <h2 id="dh" style="font-size:28px">Set up sticks</h2>
+  <p><label>Radio <select id="pick2" class="pick"></select></label></p>
+  <p><label>Stick mode <select id="mode"><option value="1">1</option><option value="2">2 (throttle left)</option><option value="3">3</option><option value="4">4</option></select></label></p>
+  <p id="dt" style="font-size:19px;font-weight:600"></p>
+  <p id="ds"></p>
+  <div id="bars" aria-hidden="true"></div>
+  <div id="mini" hidden><svg viewBox="0 0 220 100" width="220" role="img" aria-label="Live stick positions"><rect width="100" height="100" rx="8" fill="#1f1c16"/><rect x="120" width="100" height="100" rx="8" fill="#1f1c16"/><circle id="ml" cx="50" cy="50" r="7" fill="#f7c600"/><circle id="mr" cx="170" cy="50" r="7" fill="#f7c600"/></svg><p>Going the wrong way? Flip it:</p><div class="ctl" style="margin-top:0"><button data-flip="Throttle">Throttle</button><button data-flip="Yaw">Yaw</button><button data-flip="Pitch">Pitch</button><button data-flip="Roll">Roll</button></div></div>
+  <div class="ctl"><button class="go" id="dn" style="background:var(--yel);color:var(--on);border-color:var(--yel)">Next</button><button id="dc">Close</button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,lerp=(a,b,u)=>a+(b-a)*u,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),hyp=Math.hypot;
+const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- saved state ---------- */
+const KEY='pinch-trainer-1';
+let S={reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+let doc=null,saveT,where='in this browser only';
+function save(){S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  if(doc){clearTimeout(saveT);saveT=setTimeout(()=>doc.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),400)}}
+async function cloud(){try{if(!window.claude?.use)return;
+  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;
+  const id=await u.id();if(!id)return;const dd=d.doc('data/users/'+id+'/state'),s=await dd.get();
+  if(s.metadata?.fromCache)return;
+  if(s.exists){const r=JSON.parse(JSON.stringify(s.data())),L=S,seen=new Set();
+    const log=[...(r.log||[]),...L.log].filter(x=>!seen.has(x.id)&&seen.add(x.id)).sort((a,b)=>a.id-b.id);
+    const cal={...r.cal,...L.cal},flip={...r.flip,...L.flip};S=(r.mod||0)>(L.mod||0)?{...L,...r}:{...r,...L};S.log=log;S.cal=cal;S.flip=flip}
+  doc=dd;where='to your private space on this page';save();refresh()}catch{}}
+
+/* ---------- stick modes ---------- */
+const MODES={1:{lx:'Yaw',ly:'Pitch',rx:'Roll',ry:'Throttle'},2:{lx:'Yaw',ly:'Throttle',rx:'Roll',ry:'Pitch'},3:{lx:'Roll',ly:'Pitch',rx:'Yaw',ry:'Throttle'},4:{lx:'Roll',ly:'Throttle',rx:'Yaw',ry:'Pitch'}};
+const M=()=>MODES[S.mode]||MODES[2],axOf=n=>Object.keys(M()).find(k=>M()[k]===n);
+
+if(!S.fx){for(const id in S.cal)S.flip[id]={...S.flip[id],[axOf('Throttle')]:1};S.fx=1;save()}
+const flip=n=>{if(!pad)return;const k=axOf(n),f=S.flip[pad.id]={...S.flip[pad.id]};f[k]?delete f[k]:f[k]=1;save();if(mode==='ex')live()};
+
+/* ---------- ring distance: A is how far out the rings go, 1 = stick at its end stop ---------- */
+const amp=()=>lerp(.3,.95,clamp(S.reach,0,100)/100),TEST=.78;
+/* ---------- speed: the drill clock (tt) runs this much faster than real time; cold tests always run at 1 ---------- */
+const spd=()=>cur?.check?1:clamp(S.speed,50,200)/100;
+
+/* ---------- drills ---------- */
+const HOV=-.3;
+const SHAPES=[ // [seconds, throttle, yaw, pitch, roll]
+ ['Axis roll','Pop the throttle, roll, cut while inverted, catch.',[[0,HOV,0,0,0],[.5,.1,0,0,0],[.95,-.6,0,0,.8],[1.7,-.6,0,0,.8],[2.1,-.05,0,0,0],[2.9,HOV,0,0,0]]],
+ ['Coordinated turn','Bank with roll, carry it with yaw and a little back pitch, bank out.',[[0,HOV,0,.1,0],[.6,-.15,.3,.05,.45],[1.1,-.05,.45,-.25,0],[2.3,-.05,.45,-.25,0],[2.8,-.2,.1,0,-.45],[3.4,HOV,0,.1,0]]],
+ ['Power loop','Full climb, pull back, ease off over the top, catch the exit.',[[0,HOV,0,0,0],[.5,.7,0,0,0],[.95,.7,0,-.6,0],[1.6,-.5,0,-.7,0],[2.3,-.7,0,-.6,0],[2.8,.2,0,-.2,0],[3.4,HOV,0,0,0]]],
+ ['Split-S','Half roll with throttle low, then pull through.',[[0,HOV,0,0,0],[.4,-.5,0,0,.8],[.85,-.7,0,0,.8],[1.2,-.7,0,-.5,0],[2,-.4,0,-.6,0],[2.5,.3,0,0,0],[3.2,HOV,0,0,0]]],
+ ['Yaw spin 180','Pop, spin with yaw alone, catch it flying the other way.',[[0,HOV,0,0,0],[.5,.2,0,0,0],[.85,-.4,.9,0,0],[1.35,-.4,.9,0,0],[1.7,.1,0,.4,0],[2.5,HOV,0,0,0]]]];
+const ease=u=>u*u*(3-2*u);
+const inside=(g,s)=>{const x=s[g.s+'x'],y=s[g.s+'y'];if(g.ax){const a=g.ax==='x'?x-g.x:y-g.y,c=g.ax==='x'?y:x;return Math.abs(a)<g.r&&Math.abs(c)<g.c}return hyp(x-g.x,y-g.y)<g.r};
+const gap=(g,s)=>hyp(s[g.s+'x']-g.x,s[g.s+'y']-g.y);
+
+const D={
+hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then make the dot look painted on.',
+ good:'The dot reaches the ring once, stops, and stays. Your grip goes softer after it lands.',slip:'Pressing the thumb down harder to stop the shake. That adds shake.',fly:'Long proximity lines and slow cinematic passes.',ref:'steady',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.17,.05,u),sp=[];for(let i=0;i<12;i++){const a=r()*TAU,d=.75+.25*r();sp.push([Math.cos(a)*d,Math.sin(a)*d])}
+  const b={};return{at:t=>{const i=Math.floor(t/5)%12;return{tg:[{s:i%2?'r':'l',x:sp[i][0]*A(),y:sp[i][1]*A(),r:rad}],on:t%5>1.3}},rec(o,s,t){if(!o.on)return;const k=Math.floor(t/5),g=o.tg[0];(b[k]??=[]).push([s[g.s+'x'],s[g.s+'y']])},
+  val(){const v=Object.values(b).filter(q=>q.length>20).map(q=>{const mx=q.reduce((a,p)=>a+p[0],0)/q.length,my=q.reduce((a,p)=>a+p[1],0)/q.length;return Math.sqrt(q.reduce((a,p)=>a+(p[0]-mx)**2+(p[1]-my)**2,0)/q.length)});return v.length?v.reduce((a,x)=>a+x,0)/v.length*100:0},
+  note(){return`Wobble: ${this.val().toFixed(1)}% of full stick`}}}},
+hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Jump to the new ring and stop dead inside it.',
+ good:'One fast move, then a clean stop. No circling the ring.',slip:'Overshooting and bouncing back. Slow the last third of the move.',fly:'Snapping into a gap and levelling out at once.',ref:'speed',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.18,.07,u),lim=lerp(2.6,1.15,u);let n=0,g,age=0,dw=0,hit=0,tot=0,bits=0,mt=0;
+  const nx=s=>{const sd=Math.floor(n/5)%2?'r':'l';let x,y,d=0;for(let i=0;i<30&&d<.7;i++){const h=r()*TAU,m=.65+.35*r();x=Math.cos(h)*m;y=Math.sin(h)*m;d=g&&g.s===sd?hyp(x-g.u,y-g.w):hyp(x,y)}g={s:sd,u:x,w:y,x:x*A(),y:y*A(),r:rad};age=dw=0;n++;g.d=s?gap(g,s):d};
+  return{step(dt,t,s){if(!g)nx(s);g.x=g.u*A();g.y=g.w*A();age+=dt;const i=inside(g,s);dw=i?dw+dt:0;if(dw>.25){hit++;tot++;bits+=Math.log2(g.d/(2*rad)+1);mt+=age-.25;nx(s)}else if(age>lim/spd()){tot++;mt+=age;nx(s)}return{tg:[g],ok:inside(g,s),on:true}},
+  score:()=>tot?hit/tot*100:0,note:()=>`${hit} of ${tot} rings caught, ${(mt?bits/mt:0).toFixed(1)} bits per second`}}},
+trace:{n:'Slow trace',a:'Follow a moving ring',cue:'Look at the small dots ahead, not at your own stick.',
+ good:'The dot glides round at one speed and never has to catch up.',slip:'Moving in little jerks. Slow down inside your fingers, not on the ring.',fly:'Orbits, and smooth long turns.',ref:'speed',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.22,.1,u),per=lerp(8,3.2,u),k=shuf([0,1,2],r);let e=0,c=0;
+  return{at(t){const j=Math.floor(t/7.5),s=j%2?'l':'r',w=TAU*(t%7.5)/per,q=k[j%3],a=A(),x=q===2?Math.sin(w)*a:Math.cos(w)*a*(q?-1:1),y=q===2?Math.sin(2*w)*a*.7:Math.sin(w)*a;return{tg:[{s,x,y,r:rad}],on:t%7.5>1}},
+  rec(o,s){if(o.on){e+=gap(o.tg[0],s);c++}},note:()=>`Average gap: ${(c?e/c*100:0).toFixed(0)}% of full stick`}}},
+clean:{n:'Clean axis',a:'Move one axis, keep the other at zero',cue:'Slide along the lane without touching its walls.',
+ good:'A straight line. The thumb pushes forward, the index pulls back, and both pads stay on.',slip:'Yaw creeping in when you punch the throttle. Push the thumb straight ahead, not in an arc.',fly:'Rolls that stay on axis, punch-outs that keep their heading.',ref:'speed',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.26,.15,u),c=lerp(.16,.045,u),per=lerp(6,2.6,u),o=shuf(['lx','ly','rx','ry'],r);let e=0,n=0;
+  return{at(t){const j=Math.floor(t/7.5),k=o[j%4],v=Math.sin(TAU*(t%7.5)/per)*A();return{tg:[{s:k[0],x:k[1]==='x'?v:0,y:k[1]==='y'?v:0,ax:k[1],r:rad,c}],on:t%7.5>1.2,label:M()[k]+' only'}},
+  rec(q,s){if(q.on){const g=q.tg[0];e+=Math.abs(s[g.s+(g.ax==='x'?'y':'x')]);n++}},note:()=>`Bleed into the other axis: ${(n?e/n*100:0).toFixed(1)}%`}}},
+split:{n:'Split hands',a:'Two hands, two different jobs',cue:'Two rings, one gaze. Look between the sticks.',
+ good:'Each hand keeps its own path, and neither one speeds up to match the other.',slip:'Both hands drifting into the same shape. Drop to one hand for a few seconds, then add the other.',fly:'Throttle control during any trick.',ref:'two',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.3,.15,u),per=lerp(7,3.8,u),f=r()<.5,q=L<4?1:L<7?1.5:4/3;let a=0,b=0,n=0;
+  return{at(t){const w=TAU*t/per,ln=(h,v)=>h?[Math.sin(v)*A(),0]:[0,Math.sin(v)*A()],ci=(v,d)=>[Math.cos(v)*A()*.85*d,Math.sin(v)*A()*.85];
+   const p=L<4?ln(f,w):L<7?ln(f,w):ci(w,f?1:-1),z=L<4?ln(!f,w):L<7?ln(!f,w*q):ln(f,w*q);return{tg:[{s:'l',x:p[0],y:p[1],r:rad},{s:'r',x:z[0],y:z[1],r:rad}],on:t>1.5}},
+  rec(o,s){if(o.on){n++;a+=inside(o.tg[0],s);b+=inside(o.tg[1],s)}},note:()=>`Left hand ${n?Math.round(a/n*100):0}%, right hand ${n?Math.round(b/n*100):0}%`}}},
+float:{n:'Throttle float',a:'Keep the quad inside the height band',cue:'Tiny throttle bumps. Correct the speed before the height.',
+ good:'Small early nudges, back to hover before the quad arrives.',slip:'Waiting until it leaves the band, then sawing up and down.',fly:'Low hovers, gaps, and catching the bottom of a dive.',ref:'steady',
+ mk(L,r,A){const u=(L-1)/9,h=lerp(.14,.055,u),gu=lerp(0,.09,u),tg=[.5];for(let i=0;i<8;i++){let v;do v=.18+r()*.64;while(Math.abs(v-tg[i])<.2);tg.push(v)}let y=.5,v=0,run=0,best=0;
+  return{step(dt,t,s){const T=(s[axOf('Throttle')]+1)/2,hv=.35+gu*Math.sin(t*1.7)*Math.sin(t*.6+1);v+=((T-hv)*1.6-v*1.2)*dt;y+=v*dt;if(y<0||y>1){y=clamp(y,0,1);v=0}
+   const c=tg[Math.floor(t/5)%9],ok=Math.abs(y-c)<h,on=t%5>1.6;run=ok?run+dt:0;best=Math.max(best,run);return{tg:[],ok,on,alt:{y,c,h,v,hv}}},note:()=>`Longest float: ${best.toFixed(1)} s`}}},
+shape:{n:'Freestyle shapes',a:'Copy the stick path of a trick',cue:'Ride the rings through the whole move.',
+ good:'Throttle and rotation overlap, so one starts before the other ends.',slip:'Doing the trick as separate steps, with a dead stop between sticks.',fly:'Simplified paths of real tricks. Your own rates will change the timing.',ref:'pilots',
+ mk(L,r,A){const u=(L-1)/9,rad=lerp(.34,.18,u),tm=lerp(1.6,.85,u),seq=[];let t0=1;while(t0<70){for(const i of shuf([0,1,2,3,4],r)){const f=SHAPES[i][2],m=r()<.5?-1:1;seq.push({i,m,t0,f});t0+=f[f.length-1][0]*tm+.9}}let e=0,n=0;
+  const nm=q=>SHAPES[q.i][0]+(q.i===2?'':q.m>0?' right':' left');
+  return{at(t){let k=seq.findIndex((q,i)=>t<(seq[i+1]?.t0??1e9));const q=seq[k],z=clamp((t-q.t0)/tm,0,q.f[q.f.length-1][0]);let j=0;while(j<q.f.length-2&&z>q.f[j+1][0])j++;const K=q.f[j],B=q.f[j+1],w=ease(clamp((z-K[0])/(B[0]-K[0]),0,1)),c=i=>lerp(K[i],B[i],w),G=A()/.72,F=v=>clamp(v*G,-.95,.95),V={Throttle:F((c(1)-HOV))+HOV,Yaw:F(c(2)*q.m),Pitch:F(c(3)),Roll:F(c(4)*q.m)},mm=M();
+   return{tg:[{s:'l',x:V[mm.lx],y:V[mm.ly],r:rad},{s:'r',x:V[mm.rx],y:V[mm.ry],r:rad}],on:t>1,label:nm(q),sub:SHAPES[q.i][1]}},
+  rec(o,s){if(o.on){e+=(gap(o.tg[0],s)+gap(o.tg[1],s))/2;n++}},note:()=>`Average gap: ${(n?e/n*100:0).toFixed(0)}% of full stick`}}}
+};
+const IDS=Object.keys(D),lev=id=>S.lv[id]||3;
+
+/* ---------- plan ---------- */
+const WEEKS=[
+ {n:'Learn each move',d:['hold','hop','clean'],mix:0,t:'Same drill four times in a row while the pinch is still new.',f:'Fly after: hover, slow box, single slow rolls.'},
+ {n:'Shuffle them',d:['hop','trace','clean','float'],mix:1,t:'Never the same drill twice running. Scores usually dip. That is expected.',f:'Fly after: orbits both ways, punch-out and catch.'},
+ {n:'Use both hands',d:['split','float','trace','clean'],mix:1,t:'Each hand gets its own job, and throttle never rests.',f:'Fly after: coordinated turns, yaw spins.'},
+ {n:'Freestyle',d:['shape','split','float','hold'],mix:1,bl:1,t:'Trick paths, plus no-look rounds, because goggles hide your sticks.',f:'Fly after: power loops and split-S with height to spare.'}];
+const CHECK=['hold','trace','split'];
+const week=()=>S.wk||Math.min(4,Math.floor(S.log.length/5)+1);
+function build(w,n){const W=WEEKS[w-1],r=seeded(w*977+n*31+5);let o=[];
+  if(!W.mix)W.d.forEach(d=>o.push(d,d,d,d));else for(let i=0;i<3;i++){let p;do p=shuf(W.d,r);while(p[0]===o[o.length-1]);o.push(...p)}
+  let last={};o.forEach((d,i)=>last[d]=i);
+  return[...CHECK.map(id=>({id,check:1})),...o.map((id,i)=>({id,blind:!!W.bl&&(id==='hold'||id==='shape')&&i===last[id]}))]}
+const LEN=q=>q.check?20:30,REST=q=>q.check?8:12,mins=q=>Math.round(q.reduce((a,x)=>a+LEN(x)+REST(x)+3,0)/60);
+
+/* ---------- input ---------- */
+const st={lx:0,ly:0,rx:0,ry:0},ptr={};let pad=null,padErr='';
+const nameOf=id=>id.replace(/\s*\(.*$/,'')||id;
+const keyOf=(p,ps)=>{const n=ps.filter(q=>q.id===p.id).indexOf(p);return p.id+(n?'#'+(n+1):'')};
+let padKeys='?';
+function listPads(ps){const o=ps.map(p=>[keyOf(p,ps),nameOf(p.id)]);o.forEach((x,i)=>{const n=o.slice(0,i).filter(y=>y[2]===x[1]).length;x[2]=x[1];if(n)x[1]+=' '+(n+1)});
+  if(S.radio&&!o.some(x=>x[0]===S.radio))o.push([S.radio,nameOf(S.radio)+', not plugged in']);
+  const k=JSON.stringify([o,S.radio]);if(k===padKeys)return;padKeys=k;
+  document.querySelectorAll('.pick').forEach(e=>{e.replaceChildren(new Option(o.length?'Automatic':'Automatic, none found',''),...o.map(x=>new Option(x[1],x[0])));e.value=S.radio})}
+function readPad(){let ps=[];try{ps=[...navigator.getGamepads()].filter(Boolean)}catch(e){padErr='blocked'}
+  if(!navigator.getGamepads)padErr='blocked';
+  ps=ps.filter(p=>p.axes.length>=4);const same=p=>pad&&p.index===pad.index&&p.id===pad.id;listPads(ps);
+  pad=(S.radio?ps.find(p=>keyOf(p,ps)===S.radio):ps.find(p=>same(p)&&S.cal[p.id])||ps.find(p=>S.cal[p.id])||ps.find(same)||ps[0])||null;if(!pad)return;
+  const c=S.cal[pad.id];
+  if(c)for(const k in st){const q=c[k],v=pad.axes[q.i]??0;st[k]=clamp(q.g*(v>q.c?(v-q.c)/Math.max(.05,q.hi-q.c):(v-q.c)/Math.max(.05,q.c-q.lo)),-1,1)}
+  else{const a=pad.axes,std=pad.mapping==='standard';st.lx=a[std?0:3]||0;st.ly=std?-a[1]:a[2]||0;st.rx=a[std?2:0]||0;st.ry=std?-a[3]:a[1]||0;st[axOf('Throttle')]*=-1}
+  for(const k in S.flip[pad.id]||{})st[k]*=-1}
+function readPtr(dt){if(pad)return;const th=axOf('Throttle');for(const s of['l','r'])if(!Object.values(ptr).some(p=>p.s===s))for(const a of['x','y'])if(s+a!==th)st[s+a]*=Math.exp(-dt*14)}
+
+/* ---------- autopilot for the examples ---------- */
+const bot={p:{lx:0,ly:HOV,rx:0,ry:0},v:{lx:0,ly:0,rx:0,ry:0}};
+function drive(o,dt,t,bad){const th=axOf('Throttle'),want={lx:0,ly:0,rx:0,ry:0};want[th]=HOV;
+  for(const g of o?.tg||[]){want[g.s+'x']=g.x;want[g.s+'y']=g.y}
+  if(bad&&o?.tg?.length===2&&!o.label)for(const a of['x','y']){const l=want['l'+a],q=want['r'+a];want['l'+a]=l*.7+q*.4;want['r'+a]=q*.7+l*.4}
+  if(o?.alt){const a=o.alt,T=bad?.35+clamp((a.c-a.y)*5,-.35,.5):a.hv+(a.c-a.y)*2.6-a.v*1.7;want[th]=clamp(T*2-1,-1,1)}
+  const w=bad?6.5:24,z=bad?.24:.95;
+  for(const k in want){const ac=w*w*(want[k]-bot.p[k])-2*z*w*bot.v[k];bot.v[k]+=ac*dt;bot.p[k]+=bot.v[k]*dt}
+  const out={...bot.p};if(bad){let i=0;for(const k in out)out[k]+=.06*Math.sin(t*(43+i*5)+i++)+.035*Math.sin(t*61+i);for(const g of o?.tg||[])if(g.ax){const k=g.s+(g.ax==='x'?'y':'x');out[k]+=.16*Math.abs(g.ax==='x'?g.x:g.y)}}
+  for(const k in out)out[k]=clamp(out[k],-1,1);return out}
+
+/* ---------- engine ---------- */
+let tt=0,rest0=null,slid=0,sel='trace',mode='live',run=null,cur=null,Q=[],qi=0,t=0,tin=0,tall=0,left=0,paused=false,exBad=false,out=null,used=false,session=null,trail=[],lastBeep=0;
+let ac;const beep=(f,d=.07)=>{if(!S.snd)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
+const pct=()=>run?.score?run.score():tall?tin/tall*100:0;
+function example(bad){mode='ex';exBad=bad;run=D[sel].mk(6,seeded(11),amp);rest0=null;t=tt=tin=tall=0;out=null;trail=[];Object.assign(bot.p,{lx:0,ly:0,rx:0,ry:0});for(const k in bot.v)bot.v[k]=0;paint()}
+function live(){mode='live';run=null;out=null;trail=[];Q=[];cur=null;session=null;paused=false;paint()}
+function begin(q,isSess){if(pad&&!S.cal[pad.id]){openSetup();return}
+  Q=q;qi=-1;scores=[];used=!!pad;session=isSess?{id:Date.now(),w:week(),c:{},n:0}:null;next()}
+function next(){qi++;if(qi>=Q.length)return finish();cur=Q[qi];sel=cur.id;run=D[sel].mk(cur.check?4:lev(sel),cur.check?seeded(S.log.length*7+qi+3):Math.random,cur.check?()=>TEST:amp);mode='count';left=3;lastBeep=4;t=tt=tin=tall=0;out=null;trail=[];paint()}
+let msg='',scores=[];
+function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=lev(sel);if(!pad)used=false;let lvl='';
+  if(!cur.check&&!cur.blind&&used){if(p>=80&&L<10){S.lv[sel]=L+1;lvl=`Level ${L} to ${L+1}.`}else if(p<50&&L>1){S.lv[sel]=L-1;lvl=`Level ${L} to ${L-1}, to keep it useful.`}else lvl=`Level ${L} stays.`}
+  if(session){session.n++;if(cur.check){session.c[sel]=p;if(sel==='hold')session.c.wob=+run.val().toFixed(2)}}
+  if(used)save();
+  scores.push(p);msg={p,note,lvl};mode='rest';left=REST(cur);if(qi===Q.length-1&&!session)left=0;paint()}
+function finish(){const s=session,ok=s&&used&&s.n>=8;if(ok){S.log.push({v:2,id:s.id,w:s.w,c:s.c,n:s.n});save()}
+  const d=S.log.length;mode='done';msg={...msg,end:s?(ok?`Session ${d} saved. Now fly it: ${WEEKS[s.w-1].f.replace('Fly after: ','')}`:'Session over. Only full planned sessions on a set-up radio are saved.'):(scores.length>1?`${scores.length} rounds of ${D[sel].n} done: ${scores.map(x=>x+'%').join(', ')}.`:'Round done.')+(used?'':' Mouse and touch rounds are for trying things out and are not saved.')};
+  session=null;run=null;cur=null;Q=[];refresh()}
+function stopAll(){if(session&&session.n>=8)finish();else live();refresh()}
+
+function tick(dt){readPad();readPtr(dt);
+  if(mode==='ex'&&pad&&S.cal[pad.id]){rest0??={...st};if(slid>0)rest0={...st};if(['Yaw','Pitch','Roll'].some(n=>Math.abs(st[axOf(n)]-rest0[axOf(n)])>.7))live()}
+  slid=Math.max(0,slid-dt);
+  if(mode==='ex'){t+=dt;const s=drive(!exBad&&run.at?run.at(tt+.08*spd()):out,dt,t,exBad);play(dt,s);if(t>30)example(exBad);return}
+  if(paused)return;
+  if(mode==='count'){left-=dt;const n=Math.ceil(left);if(n<lastBeep&&n>0){beep(330);lastBeep=n}if(left<=0){mode='run';beep(660,.12);paint()}}
+  else if(mode==='run'){t+=dt;play(dt,st);if(t>=LEN(cur))endRound()}
+  else if(mode==='rest'){left-=dt;if(left<=0){if(qi===Q.length-1)finish();else next()}}}
+function play(dt,s){tt+=dt*spd();out=run.at?run.at(tt):run.step(dt,tt,s);if(run.at)out.ok=out.tg.every(g=>inside(g,s));if(run.rec)run.rec(out,s,tt);if(out.on&&!run.score){tall+=dt;if(out.ok)tin+=dt}out.st={...s};trail.push(out.st);if(trail.length>26)trail.shift()}
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),g2=cv.getContext('2d');let W=0,H=0,sz=0,mid=0;
+function size(){W=cv.parentElement.clientWidth;mid=clamp(W*.09,30,64);sz=Math.min((W-mid-16)/2,430);H=sz+30;const r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;cv.style.height=H+'px';g2.setTransform(r,0,0,r,0,0)}
+const ro=new ResizeObserver(()=>{size();draw()});ro.observe(cv.parentElement);
+const cen=s=>[W/2+(s==='l'?-1:1)*(mid/2+8+sz/2),sz/2],px=(s,x,y)=>{const c=cen(s),k=sz*.41;return[c[0]+x*k,c[1]-y*k]};
+const circ=(x,y,r)=>{g2.beginPath();g2.arc(x,y,Math.max(.5,r),0,TAU)};
+function draw(){if(!W)return;g2.clearRect(0,0,W,H);const s=out?.st||st,k=sz*.41,m=M(),font=n=>`600 ${n}px Saira,"Segoe UI",sans-serif`;
+  const hide=(mode==='run'&&cur?.blind)&&(sel==='shape'||(sel==='hold'&&out?.on));
+  for(const h of['l','r']){const[c,d]=cen(h);
+    g2.fillStyle='#1f1c16';g2.beginPath();g2.roundRect(c-sz/2,0,sz,sz,sz*.07);g2.fill();
+    g2.fillStyle='#2f2b22';circ(c,d,sz*.47);g2.fill();g2.fillStyle='#262219';circ(c,d,sz*.2);g2.fill();
+    g2.fillStyle='#6d6756';for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){circ(c+a*sz*.44,d+b*sz*.44,sz*.016);g2.fill()}
+    g2.strokeStyle='#5a5443';g2.lineWidth=1;g2.beginPath();g2.moveTo(c-k,d);g2.lineTo(c+k,d);g2.moveTo(c,d-k);g2.lineTo(c,d+k);for(let i=-4;i<=4;i++){const q=i*k/4;g2.moveTo(c+q,d-4);g2.lineTo(c+q,d+4);g2.moveTo(c-4,d+q);g2.lineTo(c+4,d+q)}g2.stroke();
+    g2.fillStyle='#17150f';g2.font=font(clamp(sz*.05,13,16));g2.textAlign='center';g2.fillText(`${m[h+'y']} up and down, ${m[h+'x'].toLowerCase()} across`,c,sz+21,sz)}
+  if(slid>0)for(const h of['l','r']){const[c,d]=cen(h);g2.globalAlpha=Math.min(1,slid*2);g2.setLineDash([7,7]);g2.strokeStyle='#fff';g2.lineWidth=2;circ(c,d,(cur?.check?TEST:amp())*k);g2.stroke();g2.setLineDash([]);g2.globalAlpha=1}
+  if(run?.at&&out)for(const a of[.2,.4,.6,.8]){const o=run.at(tt+a*spd());if(o.on)for(const q of o.tg){const[x,y]=px(q.s,q.x,q.y);g2.fillStyle='#fff';g2.globalAlpha=.85-a*.7;circ(x,y,sz*.011);g2.fill()}g2.globalAlpha=1}
+  for(const q of out?.tg||[]){const[x,y]=px(q.s,q.x,q.y),i=inside(q,s);
+    if(q.ax){const[c,d]=cen(q.s),b=q.c*k,l=k*.98;g2.fillStyle='#f7c60026';g2.strokeStyle='#f7c600';g2.lineWidth=1.5;g2.beginPath();q.ax==='x'?g2.rect(c-l,d-b,l*2,b*2):g2.rect(c-b,d-l,b*2,l*2);g2.fill();g2.stroke()}
+    circ(x,y,q.r*k);g2.fillStyle=i?'#f7c600':'#f7c60030';g2.fill();g2.strokeStyle='#f7c600';g2.lineWidth=i?4:2.5;g2.stroke()}
+  const act=new Set((out?.tg||[]).map(q=>q.s));if(out?.alt)act.add(axOf('Throttle')[0]);
+  for(const h of['l','r']){if(hide&&act.has(h)){const[c,d]=cen(h);g2.fillStyle='#fff';g2.font=font(14);g2.textAlign='center';g2.fillText('Stick hidden',c,sz-14);continue}
+    if(trail.length>2&&act.has(h)){g2.strokeStyle='#ffffff66';g2.lineWidth=2;g2.beginPath();trail.forEach((p,i)=>{const[x,y]=px(h,p[h+'x'],p[h+'y']);i?g2.lineTo(x,y):g2.moveTo(x,y)});g2.stroke()}
+    const[c,d]=cen(h),[x,y]=px(h,s[h+'x'],s[h+'y']),r=sz*.036;g2.globalAlpha=run&&!act.has(h)?.4:1;
+    g2.strokeStyle='#8d8878';g2.lineWidth=sz*.022;g2.lineCap='round';g2.beginPath();g2.moveTo(lerp(c,x,.25),lerp(d,y,.25));g2.lineTo(x,y);g2.stroke();
+    const lost=out?.on&&act.has(h)&&out.tg.some(q=>q.s===h&&!inside(q,s));circ(x,y,r);g2.fillStyle=lost?'#ff5a3c':'#fff';g2.fill();g2.strokeStyle='#17150f';g2.lineWidth=2;g2.stroke();circ(x,y,r*.35);g2.fillStyle='#17150f';g2.fill();g2.globalAlpha=1}
+  const bx=W/2-mid*.28,bw=mid*.56;g2.fillStyle='#17150f22';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();
+  if(out?.alt){const a=out.alt,Y=v=>sz*(.95-v*.9);g2.fillStyle='#1f1c16';g2.beginPath();g2.roundRect(bx,0,bw,sz,5);g2.fill();g2.fillStyle=out.ok?'#f7c600':'#f7c60066';g2.fillRect(bx,Y(a.c+a.h),bw,Y(a.c-a.h)-Y(a.c+a.h));
+    const y=Y(a.y),q=bw*.36;g2.strokeStyle=out.ok?'#17150f':'#fff';g2.lineWidth=3;g2.beginPath();g2.moveTo(W/2-q,y);g2.lineTo(W/2+q,y);g2.moveTo(W/2-q,y-5);g2.lineTo(W/2-q,y+2);g2.moveTo(W/2+q,y-5);g2.lineTo(W/2+q,y+2);g2.stroke();g2.fillStyle=g2.strokeStyle;g2.fillRect(W/2-q*.35,y-3,q*.7,7)}
+  else{const f=mode==='run'?1-t/LEN(cur):mode==='ex'?1-t/30:0;g2.fillStyle='#17150f';g2.fillRect(bx,sz*(1-f),bw,sz*f)}
+  hud()}
+
+/* ---------- text ---------- */
+let lastTxt='',lastOver='';
+function hud(){const d=D[sel];let v='',c=d.cue;
+  if(mode==='run'||mode==='ex'){v=`${Math.round(pct())}%  ·  ${Math.max(0,Math.ceil((mode==='ex'?30:LEN(cur))-t))} s`;if(out?.label)c=out.label+(out.sub?': '+out.sub:'.')}
+  if(mode==='ex')c=(exBad?'Sloppy example. ':'Good example. ')+(out?.label?c:exBad?d.slip:d.good);
+  if(v+c!==lastTxt){lastTxt=v+c;$('live').textContent=v;$('cue').textContent=c}
+  let o='';if(paused)o='<b>Paused</b>';
+  else if(mode==='count')o=`<b>${Math.max(1,Math.ceil(left))}</b><span>${cur.check?'Cold test: ':''}${d.n}${cur.blind?', no-look':''}</span><span>${d.cue}</span>`;
+  else if(mode==='rest'){const n=Q[qi+1];o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span>${n?`<span>Shake your hands out. Next in ${Math.ceil(left)}: ${D[n.id].n}</span>`:''}`}
+  else if(mode==='done')o=`<b>${msg.p}%</b><span>${msg.note}. ${msg.lvl}</span><span>${msg.end}</span>`;
+  if(o!==lastOver){lastOver=o;$('over').hidden=!o;$('over').innerHTML=o}
+  const r=pad?(S.cal[pad.id]?`Radio ready: ${nameOf(pad.id)}`:`Found ${nameOf(pad.id)}. Set up its sticks before you start.`):S.radio&&!padErr?'The radio you picked is not showing. Plug it in and move a stick, or pick another.':padErr?'This window blocks USB radios. Use the downloaded file version in Chrome or Edge.':'No radio yet. Plug it in by USB, choose USB Joystick (HID), and push a stick to a corner. You can drag the sticks here to try it.';
+  if($('rtxt').textContent!==r){$('rtxt').textContent=r;paint()}}
+function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
+  $('name').textContent=d.n+(cur?.check?', cold test':run||mode==='live'||mode==='done'?`, level ${mode==='ex'?6:cur?.check?4:lev(sel)}`:'');
+  for(const i of['sess','one','exg','exb'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
+  {const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%';$('speed').value=S.speed;$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%';for(const i of['reach','nearer','farther','speed','slower','faster'])$(i).disabled=fix}$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
+  $('list').innerHTML=IDS.map(i=>`<button data-d="${i}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>Level ${lev(i)}</i></button>`).join('');
+  $('guide').innerHTML=[['A good rep',d.good],['The usual slip',d.slip],['Where you fly it',d.fly],['Why it is here',WHY[d.ref]]].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
+const lk=(u,t)=>`<a href="${u}">${t}</a>`;
+const WHY={steady:'Older adults who practised skilled finger moves held a light pinch steadier than those who did not. <a href="#science">See the study</a>',
+ speed:'Practice on a precision wrist task made movements smoother and less scattered, at every speed tested. <a href="#science">See the study</a>',
+ two:'Four days of two-handed tracking cut errors more than no practice did. <a href="#science">See the study</a>',
+ pilots:'Racing pilots’ eyes ran about 0.2 seconds ahead of the drone’s thrust, so the dots show the path before you reach it. <a href="#science">See the study</a>'};
+
+/* ---------- plan, hands, progress, science ---------- */
+const HANDS=[
+ ['Feather pinch','Pinch a foam earplug or a bit of sponge with just enough force that it stays put. Hold 20 seconds, rest, three times.','The dent stops changing.','The dent pulses, or your nail turns white.','<rect x="140" y="58" width="50" height="34" rx="12" fill="#c22a12"/><rect x="40" y="58" width="104" height="34" rx="17" fill="#17150f"/><rect x="186" y="58" width="104" height="34" rx="17" fill="#17150f"/>'],
+ ['Coin turn','Hold a coin at the edge with thumb, index and middle finger. Turn it ten times one way, ten times back.','It turns in even steps and stays level.','The wrist twists to help.','<circle cx="165" cy="75" r="40" fill="#17150f"/><circle cx="165" cy="75" r="31" fill="none" stroke="#f7c600" stroke-width="3"/><path d="M109 54a60 60 0 0 1 100-22m2-20v24h-24M221 96a60 60 0 0 1-100 22m-2 20v-24h24" fill="none" stroke="#17150f" stroke-width="5"/>'],
+ ['Palm to pinch','Hold five coins in your palm. Bring one at a time to thumb and index finger, then stack it.','The other four stay quiet in the palm.','Tipping the hand and letting gravity do it.','<path d="M50 112q60 26 120 0" fill="none" stroke="#17150f" stroke-width="12" stroke-linecap="round"/><ellipse cx="86" cy="98" rx="20" ry="7" fill="#c22a12"/><ellipse cx="118" cy="90" rx="20" ry="7" fill="#c22a12"/><path d="M140 82q34-46 74-36m-16-12 18 12-14 16" fill="none" stroke="#17150f" stroke-width="5"/><ellipse cx="256" cy="108" rx="24" ry="8" fill="#17150f"/><ellipse cx="256" cy="94" rx="24" ry="8" fill="#17150f"/><ellipse cx="256" cy="80" rx="24" ry="8" fill="#17150f"/>'],
+ ['Pen walk','Pinch a pen at one end. Walk thumb and index finger to the other end and back, using one hand.','Small even steps, and the pen stays level.','Throwing the pen or bracing it on your body.','<rect x="50" y="66" width="220" height="16" rx="8" fill="#17150f"/><path d="M270 66l22 8-22 8z" fill="#c22a12"/><g fill="none" stroke="#17150f" stroke-width="5"><path d="M84 52q20-26 40 0q20-26 40 0q20-26 40 0m-4-16v18h-18"/></g>'],
+ ['Quiet pinch','Stand a pen on the table with your stick grip: thumb on top, index on the front. Lift and lower the middle, ring and little finger one at a time, five rounds.','The pen tip never moves.','The thumb presses down each time a finger lifts.','<rect x="80" y="34" width="12" height="86" rx="4" fill="#c22a12"/><rect x="36" y="14" width="64" height="20" rx="10" fill="#17150f"/><path d="M50 122h230" stroke="#17150f" stroke-width="5"/><g fill="#17150f"><rect x="140" y="38" width="26" height="80" rx="13"/><rect x="180" y="62" width="26" height="56" rx="13"/><rect x="220" y="70" width="26" height="48" rx="13"/></g><path d="M153 28V8m-9 9 9-10 9 10" fill="none" stroke="#17150f" stroke-width="4"/>'],
+ ['Two pens','Pinch a pen in each hand. Left hand draws lines up and down while the right draws circles. Swap after 30 seconds.','The circles stay round and the lines stay straight.','The lines turn into thin ovals.','<path d="M80 26v98" stroke="#17150f" stroke-width="6" stroke-linecap="round"/><path d="M68 40l12-14 12 14M68 110l12 14 12-14" fill="none" stroke="#17150f" stroke-width="5"/><circle cx="226" cy="75" r="44" fill="none" stroke="#c22a12" stroke-width="6"/><path d="M212 22l18 9-14 14" fill="none" stroke="#c22a12" stroke-width="5"/>']];
+$('hd').innerHTML=HANDS.map((h,i)=>`<div><svg viewBox="0 0 330 150" aria-hidden="true">${h[4]}</svg><h3>${h[0]}</h3><p>${h[1]}</p><p><strong>Good:</strong> ${h[2]}</p><p><strong>Slip:</strong> ${h[3]}</p><button class="t" data-t="${i}">Start 60 s timer</button></div>`).join('');
+let tmr=null;$('hd').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const reset=()=>{if(tmr){clearInterval(tmr.i);tmr.b.textContent='Start 60 s timer'}};if(tmr?.b===b){reset();tmr=null;return}reset();const end=Date.now()+6e4,f=()=>{const n=Math.ceil((end-Date.now())/1e3);if(n<=0){reset();tmr=null;b.textContent='Done. Swap hands';beep(520,.3);return}b.textContent=n+' s left, tap to stop'};tmr={b,i:setInterval(f,250)};f()});
+
+const STUDIES=[
+ ['Thumb and finger together beat a single finger','In a pointing test, a thumb-and-index pinch carried about 4.5 bits per second. The index finger alone managed about 3.0, the wrist and forearm about 4.1.','You train thumb and index as one unit: thumb on top, index on the front.','10 people, computer pointing, no sticks. Thumb alone and thumb-on-top grips were not measured.','https://www.yorku.ca/mack/CHI97.html','Balakrishnan and MacKenzie, 1997'],
+ ['Finger practice makes a light pinch steadier','After skilled finger training, 14 older adults controlled gentle pinch force better, kept a steadier hand and moved small objects faster than untrained peers.','Rock steady, Throttle float and the hand drills all ask for low, even force.','Small group, older adults only.','https://pubmed.ncbi.nlm.nih.gov/11487606/','Ranganathan and colleagues, 2001'],
+ ['Hand training helps healthy adults, probably','A 2025 review pooled 22 trials with 1,017 people. Dexterity improved strongly, but only five trials measured it.','Hand drills back up the stick work.','The authors rate certainty as likely low.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12524766/','Akbaş, 2025'],
+ ['Skill shows up as less scatter','Three days and about 1,080 wrist movements made people smoother and more consistent. Gains reached speeds they had never practised.','Scores reward staying in the ring. The app tracks your wobble, and each level tightens the ring or raises the speed.','50 adults, wrist task.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3404800','Shmuelof, Krakauer and Mazzoni, 2012'],
+ ['Gains stick to what you practised','In a follow-up from the same group, success rose on the trained task and not on an untrained one.','Both hands get equal time, and every session ends with a move to fly.','Brain-imaging study, wrist task.','https://pmc.ncbi.nlm.nih.gov/articles/PMC4122746','Shmuelof and colleagues, 2014'],
+ ['Shuffled practice lasts better in the lab','Mixing tasks beat repeating them for later recall (effect 0.63 overall, 0.92 in labs). In real-world settings the effect was small and could be zero (0.23).','Week 1 repeats each drill. From week 2 the order is shuffled.','Strong in labs, unproven on the field.','https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/','Czyż and colleagues, 2024'],
+ ['Spread sessions out','People who left 12 hours between sessions sped up more on a sequence task than people who left 10 minutes. Accuracy did not differ.','One short session a day in place of one long one a week.','30 adults over two days.','https://pmc.ncbi.nlm.nih.gov/articles/PMC4395711','Kwon and colleagues, 2015'],
+ ['Short breaks are for fatigue, not magic','Early work claimed you learn during 10-second rests. Five experiments in 2025 found the boost fades within seconds and final skill is the same.','Rests are there to keep your hands fresh. Skip one if you feel fine.','Tested on simple tapping sequences.','https://pmc.ncbi.nlm.nih.gov/articles/PMC12595466/','PNAS, 2025'],
+ ['Two hands can learn to do different things','Four days of two-handed dial tracking lowered errors more than no practice, and gains levelled off by day three.','Split hands practice starts in week 3, with harder rhythms at higher levels.','22 adults, 40-minute sessions, dials.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3157395','Sisti and colleagues, 2011'],
+ ['Good pilots look ahead','In 21 experienced racers, gaze led the drone’s thrust direction by about 0.2 seconds, and eyes landed on a gate about 1.5 seconds early. Some pilots pinched and some used thumbs.','Small dots show the path before the ring gets there. Watch those.','Simulator. Grip styles were not compared.','https://arxiv.org/abs/2103.04672','Pfeiffer and Scaramuzza, 2021'],
+ ['Watch the target or feel the fingers? Unsettled','A 2021 review found that thinking about the result beats thinking about your body. A 2024 re-analysis blames that finding on reporting bias.','Cues point at the ring because that is where your eyes are anyway. Use whichever works for you.','Reviews disagree.','https://digitalscholarship.unlv.edu/kns_fac_articles/428','Chua and colleagues, 2021; McKay and colleagues, 2024']];
+$('studies').innerHTML=STUDIES.map(s=>`<div class="st"><div><h3>${s[0]}</h3><p>${s[1]}</p></div><p><strong>In this trainer:</strong> ${s[2]}</p><p>${s[3]}<small>${lk(s[4],s[5])}</small></p></div>`).join('');
+
+const tests=()=>S.log.filter(l=>l.v===2); // older sessions used closer rings, so their scores don't compare
+function chart(el,vals,name){const w=el.clientWidth||300,h=170,p=28,X=i=>vals.length<2?w/2:p+i*(w-p-34)/(vals.length-1),Y=v=>h-22-v*(h-40)/100;
+  el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=[0,50,100].map(v=>`<path d="M${p} ${Y(v)}H${w}" stroke="var(--line)"/><text x="0" y="${Y(v)+5}" font-size="13" fill="var(--dim)">${v}</text>`).join('')+(vals.length?`<path d="M${vals.map((v,i)=>X(i)+' '+Y(v)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===vals.length-1?6:3.5}" fill="${i===vals.length-1?'var(--red)':'var(--ink)'}"><title>${name}, test ${i+1} of ${vals.length}: ${v}%</title></circle>`).join(''):`<text x="${w/2}" y="${Y(50)-8}" text-anchor="middle" font-size="15" fill="var(--dim)">First planned session goes here</text>`)}
+function refresh(){const w=week(),n=S.log.length;
+  $('ptxt').innerHTML=`${n} planned session${n===1?'':'s'} done. Highlighted week is up next. ${S.wk?'You picked this week. <button id="auto">Follow my progress</button>':''}`;
+  $('weeks').innerHTML=WEEKS.map((k,i)=>{const q=build(i+1,n);return`<div class="wk" ${i+1===w?'data-on':''}><div><h3>Week ${i+1}: ${k.n}</h3><p>About ${mins(q)} minutes, ${q.length} rounds</p>${i+1===w?'<button class="go" data-go>Start planned session</button>':`<button data-w="${i+1}">Use this week</button>`}</div><div><div class="seq">${q.map(r=>`<span${r.check?' class="c"':''}>${D[r.id].n}${r.blind?', no-look':''}</span>`).join('')}</div><p>${k.t}</p><p>${k.f}</p></div></div>`}).join('');
+  $('charts').innerHTML=CHECK.map(c=>{const v=tests().map(l=>l.c?.[c]).filter(x=>x!=null);return`<div><h3>${D[c].n}</h3><b>${v.length?Math.round(v[v.length-1])+'%':'–'}</b><svg data-c="${c}" role="img" aria-label="${D[c].n} cold test scores"></svg></div>`}).join('');
+  $('charts').querySelectorAll('svg').forEach(e=>chart(e,tests().map(l=>l.c?.[e.dataset.c]).filter(x=>x!=null).slice(-30),D[e.dataset.c].n));
+  const T=tests(),z=T.length,f=T[0]?.c?.wob,l=T[z-1]?.c?.wob;$('ph').textContent=z?(z>1&&f&&l?`Cold wobble: ${f.toFixed(1)}% of full stick at first, ${l.toFixed(1)}% now`:`First cold wobble: ${(l||0).toFixed(1)}% of full stick`):'Your cold test scores will show here';
+  $('lv').innerHTML=IDS.map(i=>`<div><span>${D[i].n}</span><u><i style="width:${lev(i)*10}%"></i></u><span>${lev(i)} of 10</span></div>`).join('');
+  $('saved').textContent=`Progress is saved ${where}.`;paint()}
+
+/* ---------- stick set-up ---------- */
+const steps=()=>{const th=axOf('Throttle'),L={l:'left',r:'right'},say=k=>k===th?`Push the throttle (${L[k[0]]} stick) fully up and hold it.`:`Push the ${L[k[0]]} stick fully ${k[1]==='x'?'right':'up'} and hold it.`;
+  return[[`Pull the throttle (${L[th[0]]} stick) all the way down and let the other stick rest in the middle. Then press Next.`,''],...[th,...['lx','ly','rx','ry'].filter(k=>k!==th)].map(k=>[say(k),k]),['Run both sticks slowly round every edge, twice. Then press Next.','']]};
+let ds=-1,base,cal,held=0,lo,hi;
+function openSetup(){ds=0;$('mode').value=S.mode;$('dlg').showModal();dpaint()}
+function dpaint(){$('dt').textContent=!pad?'Waiting for a radio':ds>5?'Done. Move the sticks and check the dots go the same way.':steps()[ds][0];$('ds').textContent=!pad?'Turn the radio on, plug it in by USB, choose USB Joystick (HID), then push a stick to a corner. The page can only see it after the sticks move.':ds>0&&ds<5?'It moves on by itself when it feels the stick.':'';$('dn').hidden=!pad||(ds>0&&ds<5);$('dn').textContent=ds>5?'Finish':'Next'}
+function dstep(dt){if(!$('dlg').open)return;const had=dstep.p;dstep.p=pad?pad.index+pad.id:'';if(had!==dstep.p){if(ds<6)ds=0;held=0;dpaint()}if(!pad){$('bars').innerHTML='';return}
+  $('mini').hidden=ds<6;$('bars').hidden=ds>5;for(const[h,o]of[['l',50],['r',170]]){$('m'+h).setAttribute('cx',o+st[h+'x']*40);$('m'+h).setAttribute('cy',50-st[h+'y']*40)}
+  const a=[...pad.axes].slice(0,8);$('bars').innerHTML=a.map(v=>`<div><i style="left:${clamp(50+v*50,0,100)}%"></i></div>`).join('');
+  if(ds>0&&ds<5){const usedAx=Object.values(cal).map(c=>c.i);let bi=-1,bd=.5;a.forEach((v,i)=>{const d=Math.abs(v-base[i]);if(!usedAx.includes(i)&&Math.abs(v)<1.05&&d>bd){bd=d;bi=i}});
+    held=bi>=0&&bi===dstep.i?held+dt:0;dstep.i=bi;if(held>.4){cal[steps()[ds][1]]={i:bi,c:base[bi],g:Math.sign(a[bi]-base[bi]),lo:-1,hi:1};held=0;ds++;beep(660);if(ds===5){lo=[...a];hi=[...a]}dpaint()}}
+  if(ds===5)a.forEach((v,i)=>{lo[i]=Math.min(lo[i],v);hi[i]=Math.max(hi[i],v)})}
+$('dn').onclick=()=>{if(ds===0){base=[...pad.axes];cal={};ds=1}else if(ds===5){if(Object.values(cal).some(c=>hi[c.i]-lo[c.i]<.8)){$('ds').textContent='That was too short. Take both sticks right to the edges.';return}
+    const th=axOf('Throttle');for(const k in cal){const c=cal[k];c.lo=lo[c.i];c.hi=hi[c.i];if(k===th||c.c<=c.lo||c.c>=c.hi)c.c=(c.lo+c.hi)/2}S.cal[pad.id]=cal;delete S.flip[pad.id];save();ds=6}else{$('dlg').close();live();return}dpaint()};
+$('dc').onclick=()=>$('dlg').close();$('setup').onclick=openSetup;
+document.querySelectorAll('.pick').forEach(e=>e.onchange=()=>{S.radio=e.value;save();padKeys='?';if($('dlg').open){ds=0;held=0}if(mode==='ex'||mode==='done')live();readPad();if($('dlg').open)dpaint()});
+$('mode').onchange=e=>{S.mode=+e.target.value;save();ds=0;held=0;dpaint();if(mode==='ex')example(exBad)};
+
+/* ---------- events ---------- */
+const VIEWS=['train','plan','hands','progress','science'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'train';if(v!=='train'&&['count','run','rest'].includes(mode)){paused=true;paint()}
+  for(const i of VIEWS)$(i).hidden=i!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'||v==='plan')refresh()}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.flip)flip(b.dataset.flip);
+  else if(b.dataset.d){sel=b.dataset.d;example(false)}
+  else if(b.dataset.w){S.wk=+b.dataset.w;save();refresh()}
+  else if(b.id==='auto'){S.wk=0;save();refresh()}
+  else if('go'in b.dataset){location.hash='train';route();begin(build(week(),S.log.length),true)}});
+const ROUNDS=6,solo=n=>begin(Array.from({length:n},()=>({id:sel,blind:$('blind').checked&&(sel==='hold'||sel==='shape')})),false);
+$('sess').onclick=()=>solo(ROUNDS);$('one').onclick=()=>solo(1);
+const setReach=v=>{S.reach=clamp(v,0,100);slid=1.6;save();if(mode==='live'||mode==='done')example(false);else paint()};
+$('reach').oninput=$('reach').onchange=e=>setReach(+e.target.value);const setSpeed=v=>{S.speed=clamp(v,50,200);save();if(mode==='live'||mode==='done')example(false);else paint()};
+$('speed').oninput=$('speed').onchange=e=>setSpeed(+e.target.value);$('slower').onclick=()=>setSpeed(S.speed-10);$('faster').onclick=()=>setSpeed(S.speed+10);
+$('nearer').onclick=()=>setReach(S.reach-15);$('farther').onclick=()=>setReach(S.reach+15);
+$('exg').onclick=()=>example(false);$('exb').onclick=()=>example(true);
+$('pause').onclick=()=>{paused=!paused;paint()};$('skip').onclick=()=>{left=0};$('stop').onclick=stopAll;
+let armed=0;$('wipe').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{armed=0;e.target.textContent='Erase my progress'},4000);return}S.log=[];S.lv={};S.wk=0;save();refresh()};
+addEventListener('keydown',e=>{if($('dlg').open||e.target.closest?.('button,a,select,input'))return;const busy=['count','run','rest'].includes(mode);if(e.code==='Space'&&!$('train').hidden){e.preventDefault();busy?$('pause').click():$('one').click()}else if(e.code==='Escape'&&busy)stopAll()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&['count','run','rest'].includes(mode)){paused=true;paint()}});
+const at=e=>{const r=cv.getBoundingClientRect(),p=ptr[e.pointerId],c=cen(p.s),k=sz*.41;st[p.s+'x']=clamp((e.clientX-r.left-c[0])/k,-1,1);st[p.s+'y']=clamp((c[1]-(e.clientY-r.top))/k,-1,1)};
+cv.addEventListener('pointerdown',e=>{if(pad)return;if(mode==='ex'||mode==='done')live();const r=cv.getBoundingClientRect();ptr[e.pointerId]={s:e.clientX-r.left<W/2?'l':'r'};try{cv.setPointerCapture(e.pointerId)}catch{}at(e)});
+cv.addEventListener('pointermove',e=>{if(ptr[e.pointerId])at(e)});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>delete ptr[e.pointerId]);
+
+let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1e3||0);prev=n;tick(dt);dstep(dt);if(!$('train').hidden)draw();requestAnimationFrame(loop)}
+const ro2=new ResizeObserver(()=>{if(!$('progress').hidden)$('charts').querySelectorAll('svg').forEach(e=>chart(e,tests().map(l=>l.c?.[e.dataset.c]).filter(x=>x!=null).slice(-30),D[e.dataset.c].n))});ro2.observe($('progress'));
+size();refresh();route();if(calm)live();else example(false);requestAnimationFrame(loop);cloud();
+}
+</script>
+</body>
+</html>
