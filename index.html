@@ -59,7 +59,7 @@ canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
 #radio button{color:inherit}#radio{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:22px 0 0;font-weight:500;max-width:none}
 .srow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:14px}.case :is(input,select){color-scheme:light}
-.sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;margin-top:6px}#reachw{grid-column:1/-1}@media(max-width:640px){.sls{grid-template-columns:minmax(0,1fr)}}.sl{margin-top:8px}.sl output{font-weight:500}.sl label{font-weight:700}.sl>div{display:flex;gap:12px;align-items:center;margin-top:4px}.sl button{flex:none}
+.sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;margin-top:6px}#reachw,#sizew{grid-column:1/-1}@media(max-width:640px){.sls{grid-template-columns:minmax(0,1fr)}}.sl{margin-top:8px}.sl output{font-weight:500}.sl label{font-weight:700}.sl>div{display:flex;gap:12px;align-items:center;margin-top:4px}.sl button{flex:none}
 .sl input{-webkit-appearance:none;appearance:none;flex:1 1 60px;height:44px;margin:0;background:linear-gradient(#17150f,#17150f) center/100% 8px no-repeat;cursor:pointer;touch-action:none}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #17150f}
 .sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #17150f}
@@ -107,6 +107,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#17150f}
         </div>
         <div class="srow"><button id="shide" aria-expanded="true" aria-controls="sls">Hide sliders</button><button id="sreset">Reset sliders</button><span id="ssum"></span></div>
         <div class="sls" id="sls"><div class="sl" id="reachw"><label for="reach">Ring distance <output id="rv" for="reach"></output></label><div><button id="nearer">Closer to centre</button><input type="range" id="reach" min="0" max="100" step="5"><button id="farther">Further from centre</button></div></div>
+        <div class="sl" id="sizew"><label for="size">Ring size <output id="zv" for="size"></output></label><div><button id="smaller">Smaller</button><input type="range" id="size" min="50" max="300" step="10"><button id="bigger">Bigger</button></div></div>
         <div class="sl" id="speedw"><label for="speed">Speed <output id="sv" for="speed"></output></label><div><button id="slower">Slower</button><input type="range" id="speed" min="50" max="200" step="10"><button id="faster">Faster</button></div></div>
         <div class="sl" id="lenw"><label for="len">Round length <output id="lv2" for="len"></output></label><div><button id="shorter">Shorter</button><input type="range" id="len" min="30" max="180" step="15"><button id="longer">Longer</button></div></div></div>
         </div>
@@ -284,7 +285,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saved state ---------- */
 const KEY='pinch-trainer-1';
-let S={hid:0,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
+let S={size:100,hid:0,side:'r',stop:0,len:30,sim:{},simt:'Axis roll',both:1,trick:'mix',day:{k:'',s:0},tr:0,reach:75,speed:100,radio:'',mode:2,lv:{},log:[],cal:{},flip:{},wk:0,snd:1,mod:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let doc=null,saveT,where='in this browser only';
 function save(){S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
@@ -364,13 +365,13 @@ hold:{n:'Rock steady',a:'Hold still on a spot',cue:'Settle on the ring, then mak
   tip(){const q=this.q;const usual=Math.max(S.tr,.15);return S.tr&&q.sh>usual*1.4?`Your fast shake is ${q.sh>usual*2?'more than double':Math.round(q.sh/usual*100-100)+'% above'} your usual. Shake your hands out or take a break.`:q.off<1.5&&q.dr<1.5?'Very steady. Now do the same with a lighter thumb.':q.off>q.dr?`You parked ${q.off.toFixed(0)}% off centre. Move to the middle of the ring first, then hold.`:'The stick crept while you held it. Check the gap around the dot once a second.'}}}},
 hop:{n:'Quick hops',a:'Jump to a spot and stop',cue:'Flick to the ring. It pops as soon as you land, and the next one is already waiting.',
  good:'One fast move, then a clean stop. No circling the ring.',slip:'Overshooting and bouncing back. Slow the last third of the move.',fly:'Snapping into a gap and levelling out at once.',ref:'speed',
- mk(L,r,A){const two=both(),u=(L-1)/9,rad=lerp(.14,.055,u),lim=lerp(1.9,.8,u)*(two?1.5:1),land=.07;let n=0,hit=0,tot=0,bits=0,mt=0,over=0;const jk=[],B={l:[0,0,0,0],r:[0,0,0,0]};
+ mk(L,r,A){const two=both(),u=(L-1)/9,base=lerp(.14,.055,u),rad=()=>Math.min(base*S.size/100,A()*.45),lim=lerp(1.9,.8,u)*(two?1.5:1),land=.07;let n=0,hit=0,tot=0,bits=0,mt=0,over=0;const jk=[],B={l:[0,0,0,0],r:[0,0,0,0]};
   // one lane of rings. With both sticks live there are two, and neither waits for the other
   const lane=fix=>{let g,age=0,dw=0,path=[];
-   const caught=()=>{const a=path[0],dx=g.x-a[1],dy=g.y-a[2],d=hyp(dx,dy)||1;if(path.some(p=>((p[1]-a[1])*dx+(p[2]-a[2])*dy)/d>d+rad))over++;const j=jerkiness(path);if(j)jk.push(j)};
-   const nx=s=>{const sd=fix||(Math.floor(n/5)%2?'r':'l');let x,y,d=0;for(let i=0;i<40&&d<(g&&g.s===sd?1.05:.65);i++){const h=r()*TAU,m=.65+.35*r();x=Math.cos(h)*m;y=Math.sin(h)*m;d=g&&g.s===sd?hyp(x-g.u,y-g.w):hyp(x,y)}g={s:sd,u:x,w:y,x:x*A(),y:y*A(),r:rad};age=dw=0;path=[];n++;g.d=s?gap(g,s):d};
-   return(dt,s)=>{if(!g)nx(s);g.x=g.u*A();g.y=g.w*A();age+=dt;path.push([age,s[g.s+'x'],s[g.s+'y']]);dw=inside(g,s)?dw+dt:0;const b=B[g.s];
-    if(dw>land){pop(g);const q=Math.log2(g.d/(2*rad)+1);hit++;tot++;bits+=q;mt+=age-land;b[0]+=q;b[1]+=age-land;b[2]++;b[3]++;caught();nx(s)}else if(age>lim/spd()){tot++;mt+=age;b[1]+=age;b[3]++;nx(s)}return g}};
+   const caught=()=>{const a=path[0],dx=g.x-a[1],dy=g.y-a[2],d=hyp(dx,dy)||1;if(path.some(p=>((p[1]-a[1])*dx+(p[2]-a[2])*dy)/d>d+rad()))over++;const j=jerkiness(path);if(j)jk.push(j)};
+   const nx=s=>{const sd=fix||(Math.floor(n/5)%2?'r':'l');let x,y,d=0;for(let i=0;i<40&&d<(g&&g.s===sd?1.05:.65);i++){const h=r()*TAU,m=.65+.35*r();x=Math.cos(h)*m;y=Math.sin(h)*m;d=g&&g.s===sd?hyp(x-g.u,y-g.w):hyp(x,y)}g={s:sd,u:x,w:y,x:x*A(),y:y*A(),r:rad()};age=dw=0;path=[];n++;g.d=s?gap(g,s):d};
+   return(dt,s)=>{if(!g)nx(s);g.x=g.u*A();g.y=g.w*A();g.r=rad();age+=dt;path.push([age,s[g.s+'x'],s[g.s+'y']]);dw=inside(g,s)?dw+dt:0;const b=B[g.s];
+    if(dw>land){pop(g);const q=Math.log2(g.d/(2*rad())+1);hit++;tot++;bits+=q;mt+=age-land;b[0]+=q;b[1]+=age-land;b[2]++;b[3]++;caught();nx(s)}else if(age>lim/spd()){tot++;mt+=age;b[1]+=age;b[3]++;nx(s)}return g}};
   const lanes=two?[lane('l'),lane('r')]:[lane(lead(''))];
   return{step(dt,t,s){const tg=lanes.map(f=>f(dt,s));return{tg,ok:tg.every(g=>inside(g,s)),on:true,label:two?'Both sticks at once. Each ring pops as soon as you land, and the next one is already waiting':''}},
   score:()=>tot?hit/tot*100:0,note:()=>`${two?`Left ${B.l[2]} of ${B.l[3]}, right ${B.r[2]} of ${B.r[3]} rings caught`:`${hit} of ${tot} rings caught`}, ${(mt?bits/mt:0).toFixed(1)} bits per second${two?' a stick':''}${jk.length>=10?`, jerkiness ${med(jk).toFixed(1)} (lower is smoother)`:''}`,
@@ -507,7 +508,7 @@ function build(w,n){const W=WEEKS[w-1],r=seeded(w*977+n*31+5);let o=[];
   return[...CHECK.map(id=>({id,check:1})),...o.map((id,i)=>({id,both:w>1,trick:W.run?'run':0,blind:!!W.bl&&(id==='hold'||id==='shape')&&i===last[id]}))]}
 const warmup=k=>(k==='full'?[...Object.keys(WARM),'shape']:k==='quick'?['wcircle','wx','weight']:[k]).map(id=>({id,warm:1,both:0,trick:0}));
 // cold tests and warm-up moves keep their own length; longer rounds earn longer rests
-const DEF={reach:75,speed:100,len:30};
+const DEF={size:100,reach:75,speed:100,len:30};
 const LEN=q=>q.len??(q.check?20:q.warm?30:clamp(S.len,30,180)),REST=q=>q.check?8:q.warm?3:Math.round(12+(LEN(q)-30)*.12),clock=n=>n<60?n+' s':Math.floor(n/60)+' min'+(n%60?' '+n%60+' s':'');
 const mins=q=>Math.round(q.reduce((a,x)=>a+LEN(x)+REST(x)+3,0)/60);
 
@@ -567,7 +568,7 @@ function endRound(){beep(520,.18);const p=Math.round(pct()),note=run.note(),L=ru
   if(cur.blind)tip='No-look rounds test feel. Compare this with your normal score.';
   else if(cur.warm)tip='';
   else if(cur.check)tip='Cold test done. No tips here, so every test day is the same.';
-  if(!cur.check&&!cur.blind&&!cur.warm&&used){if(p>=75&&L<10){if(S.speed>=100){S.lv[sel]=L+1;lvl=`Level ${L} to ${L+1}.`}else lvl=`Good enough to level up, once you do it at 100% speed.`}else if(p<50&&L>1){S.lv[sel]=L-1;lvl=`Level ${L} to ${L-1}, to keep it useful.`}else lvl=`Level ${L} stays.`}
+  if(!cur.check&&!cur.blind&&!cur.warm&&used){if(p>=75&&L<10){if(sel==='hop'&&S.size>100)lvl='Good enough to level up, once you do it at 100% ring size.';else if(S.speed>=100){S.lv[sel]=L+1;lvl=`Level ${L} to ${L+1}.`}else lvl=`Good enough to level up, once you do it at 100% speed.`}else if(p<50&&L>1){S.lv[sel]=L-1;lvl=`Level ${L} to ${L-1}, to keep it useful.`}else lvl=`Level ${L} stays.`}
   if(session){session.n++;if(cur.check){session.c[sel]=p;if(sel==='hold')session.c.wob=+run.val().toFixed(2)}}
   mode='rest';left=REST(cur);
   if(used){const was=today();S.day={k:dayKey(),s:was+LEN(cur)};const m=S.day.s;if(sel==='hold'&&run.q)S.tr=S.tr?S.tr*.8+run.q.sh*.2:run.q.sh;
@@ -651,7 +652,7 @@ function hud(){const d=D[sel];let v='',c=d.cue;
 function paint(){const busy=['count','run','rest'].includes(mode),d=D[sel];
   $('name').textContent=d.n+(cur?.check?', cold test':cur?.warm?', warm-up':(run||mode==='live'||mode==='done')&&!d.wm?`, level ${mode==='ex'?6:cur?.check?4:lev(sel)}`:'');
   for(const i of['sess','one','exg','exb'])$(i).hidden=busy;$('pause').hidden=$('stop').hidden=!busy;$('skip').hidden=mode!=='rest';$('pause').textContent=paused?'Resume':'Pause';
-  $('sls').hidden=!!S.hid;$('shide').textContent=S.hid?'Show sliders':'Hide sliders';$('shide').setAttribute('aria-expanded',!S.hid);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);$('ssum').textContent=S.hid&&!cur?.check?`Distance ${S.reach}%, speed ${S.speed}%, ${clock(S.len)} rounds`:'';{const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','nearer','farther','speed','slower','faster','len','shorter','longer'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('trick').value=S.trick;$('today').textContent=today()?`Stick time today: ${Math.max(1,Math.round(today()/60))} min`:'';$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
+  $('sls').hidden=!!S.hid;$('shide').textContent=S.hid?'Show sliders':'Hide sliders';$('shide').setAttribute('aria-expanded',!S.hid);$('sreset').disabled=!!cur?.check||Object.keys(DEF).every(k=>S[k]===DEF[k]);$('ssum').textContent=S.hid&&!cur?.check?`Distance ${S.reach}%, speed ${S.speed}%${sel==='hop'?`, ring size ${S.size}%`:''}, ${clock(S.len)} rounds`:'';{const fix=!!cur?.check;$('reachw').hidden=sel==='float';$('reach').value=S.reach;$('rv').textContent=fix?'(fixed for the cold tests)':S.reach+'%'+(sel==='shape'?S.reach===100?' (real trick size)':' (tricks are real size at 100%)':'');$('sizew').hidden=sel!=='hop';$('size').value=S.size;$('zv').textContent=S.size+'%'+(S.size>100?' (level-ups need 100%)':'');$('speed').value=S.speed;$('len').value=S.len;$('lv2').textContent=fix?'(fixed for the cold tests)':clock(S.len)+(busy?' (from the next round)':` (session about ${mins(Array(ROUNDS).fill({}))} min)`);$('sv').textContent=fix?'(fixed for the cold tests)':S.speed+'%'+(S.speed<100?' (level-ups need 100%)':'');for(const i of['reach','nearer','farther','speed','slower','faster','len','shorter','longer','size','smaller','bigger'])$(i).disabled=fix}$('spw').hidden=busy||sel!=='snap';$('stopc').checked=!!S.stop;$('blw').hidden=busy||!(sel==='hold'||sel==='shape');$('bw').hidden=busy||!!d.wm;$('onec').checked=!S.both;$('sidew').hidden=busy||!!d.wm||!!S.both||sel==='float';$('side').value=S.side;$('tw').hidden=busy||sel!=='shape';$('trick').value=S.trick;$('today').textContent=today()?`Stick time today: ${Math.max(1,Math.round(today()/60))} min`:'';$('setup').hidden=$('rw').hidden=busy;$('ft').hidden=busy||!pad;
   $('list').innerHTML=IDS.map(i=>`<button data-d="${i}" aria-pressed="${i===sel}" ${busy?'disabled':''}><span>${D[i].n}</span><i>Level ${lev(i)}</i></button>`).join('');
   $('guide').innerHTML=[['A good rep',d.good],['The usual slip',d.slip],['Where you fly it',d.fly],['Why it is here',WHY[d.ref]]].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
 const lk=(u,t)=>`<a href="${u}">${t}</a>`;
@@ -766,6 +767,7 @@ $('sess').onclick=()=>solo(ROUNDS);$('one').onclick=()=>solo(1);
 const setReach=v=>{S.reach=clamp(v,0,100);slid=1.6;save();if(mode==='live'||mode==='done')example(false);else paint()};
 $('reach').oninput=$('reach').onchange=e=>setReach(+e.target.value);$('shide').onclick=()=>{S.hid=S.hid?0:1;save();paint()};
 $('sreset').onclick=()=>{Object.assign(S,DEF);slid=1.6;save();if(mode==='live'||mode==='done')example(false);else paint()};
+const setSize=v=>{S.size=clamp(v,50,300);save();if(mode==='live'||mode==='done')example(false);else paint()};$('size').oninput=$('size').onchange=e=>setSize(+e.target.value);$('smaller').onclick=()=>setSize(S.size-20);$('bigger').onclick=()=>setSize(S.size+20);
 const setLen=v=>{S.len=clamp(v,30,180);save();paint()};$('len').oninput=$('len').onchange=e=>setLen(+e.target.value);$('shorter').onclick=()=>setLen(S.len-15);$('longer').onclick=()=>setLen(S.len+15);
 const setSpeed=v=>{S.speed=clamp(v,50,200);save();if(mode==='live'||mode==='done')example(false);else paint()};
 $('speed').oninput=$('speed').onchange=e=>setSpeed(+e.target.value);$('slower').onclick=()=>setSpeed(S.speed-10);$('faster').onclick=()=>setSpeed(S.speed+10);
