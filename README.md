@@ -1,5 +1,5 @@
 ## [▶ FPV AIM TRAINER](https://doebeezy.github.io/FPV_AIM_TRAINER/)
-A stick trainer for FPV drone pilots who pinch the sticks. It runs in your browser and reads your own radio over USB.
+A stick trainer with exercises and warmups for FPV drone pilots. It runs in your browser and reads your own radio over USB.
 
 
 
